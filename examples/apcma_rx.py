@@ -32,7 +32,7 @@ class apcma_rx(gr.top_block):
         # Variables
         ##################################################
         self.threshold = threshold = 0.1
-        self.subslot_width = subslot_width = 2
+        self.subslot_width = subslot_width = 8
         self.sliding_width = sliding_width = 2
         self.sf = sf = 7
         self.samp_rate = samp_rate = 250000
