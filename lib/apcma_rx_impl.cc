@@ -59,27 +59,27 @@ apcma_rx_impl::apcma_rx_impl( int sf, int samp_rate, int os_factor, int code_def
 
 
     switch ( m_code_def ) {
-        case 0:    // Andi-4pulse
+        case 0:                // Andi-4pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 1:    // PaDi-4pulse(1)
+        case 1:                // PaDi-4pulse(1)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 2:    // PaDi-4pulse(2)
+        case 2:                // PaDi-4pulse(2)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 3:    // PaDi-4pulse(3)
+        case 3:                // PaDi-4pulse(3)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 6;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 4:    // Andi-5pulse
+        case 4:                // Andi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 5;
             m_N_pulses = 5;    // パルスの数を定義
             break;
-        case 5:    // PaDi-5pulse
+        case 5:                // PaDi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 6;
             m_N_pulses = 5;    // パルスの数を定義
         default:
@@ -173,41 +173,25 @@ boost::dynamic_bitset<>
         fft_mag[i] = fftw_out[i][0] * fftw_out[i][0] + fftw_out[i][1] * fftw_out[i][1];
     }
 
-    // 長さnの平均値filter
-    float    fft_mag_filtered[m_number_of_bins];
-    uint32_t window_size = 1;    // 平均値フィルタの窓サイズ
-    for ( uint32_t i = 0; i < m_number_of_bins; i++ ) {
-        if ( i < ( window_size - 1 ) / 2 ) {    // 先頭インデックスの例外処理
-            fft_mag_filtered[i] = std::accumulate( fft_mag, fft_mag + 2 * i + 1, 0.0 )
-                / (float)( 2 * i + 1 );
-        } else if ( m_number_of_bins - ( window_size + 1 ) / 2 < i ) {    // 末尾インデックスの例外処理
-            fft_mag_filtered[i] = std::accumulate( fft_mag + m_number_of_bins - ( 2 * ( m_number_of_bins - i - 1 ) + 1 ), fft_mag + m_number_of_bins, 0.0 )
-                / (float)( 2 * ( m_number_of_bins - i - 1 ) + 1 );
-        } else {
-            fft_mag_filtered[i] = std::accumulate( fft_mag - ( window_size - 1 ) / 2 + i, fft_mag + ( window_size + 1 ) / 2 + i, 0.0 )
-                / (float)window_size;
-        }
-    }
-
-
     // ピークを検出
     boost::dynamic_bitset<> is_peak_bin( m_number_of_bins, false );
     for ( int i = 0; i < m_number_of_bins; i++ ) {
         bool is_extremum = true;
-        for ( int j = 0; j < ( m_extremum_weight - 1 ) / 2; j++ ) {
-            if ( fft_mag_filtered[( i - j < 0 ) ? 0 : ( i - j )] < fft_mag_filtered[( ( i - j - 1 ) < 0 ) ? 0 : ( i - j - 1 )] ) {
+        for ( int j = 1; j < m_extremum_weight; j++ ) {
+            if ( ! ( fft_mag[( i - j < 0 ) ? 0 : ( i - j )] <= fft_mag[i] ) ) {
                 is_extremum = false;
                 break;
             }
-            if ( fft_mag_filtered[( ( i + j ) > m_number_of_bins - 1 ) ? ( m_number_of_bins - 1 ) : ( i + j )] < fft_mag_filtered[( ( i + j + 1 ) > m_number_of_bins - 1 ) ? ( m_number_of_bins - 1 ) : ( i + j + 1 )] ) {
+            if ( ! ( fft_mag[i] >= fft_mag[( ( i + j ) >= m_number_of_bins ) ? ( m_number_of_bins - 1 ) : ( i + j )] ) ) {
                 is_extremum = false;
                 break;
             }
         }
 
-        bool is_above_threshold = ( fft_mag_filtered[i] > m_threshold );    // threholdを超えているか判断
-        if ( is_extremum && is_above_threshold ) {
+        bool is_above_threshold = ( fft_mag[i] > m_threshold );    // threholdを超えているか判断
+        if ( /*is_extremum && */ is_above_threshold ) {
             is_peak_bin[i] = true;
+            // printf( "%4d, %3.4f\n", i, fft_mag[i] );
         }
     }
     return is_peak_bin;
@@ -266,30 +250,31 @@ int
     bool             is_subslot_on = pulse_detection( &in_downed[0], virtual_freq_offset );
     if ( is_subslot_on ) {
         pulse_train.set( m_pulse_train_length - 1 );
+        std::cout << subslot_cnt << std::endl;
     }
 
     //shift register
-    if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
-#pragma omp parallel
-        {
-#pragma omp for
-            for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
-#pragma omp critical( crit_cout )
-                {
-                    if ( codeword_table[i].is_subset_of( pulse_train ) ) {
-                        decoded_val.push_back( i );
-                    }
-                }
-            }
-#pragma omp barrier
-        }
-    }
-    pulse_train >>= 1;
+    //     if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
+    // #pragma omp parallel
+    //         {
+    // #pragma omp for
+    //             for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
+    // #pragma omp critical( crit_cout )
+    //                 {
+    //                     if ( codeword_table[i].is_subset_of( pulse_train ) ) {
+    //                         decoded_val.push_back( i );
+    //                     }
+    //                 }
+    //             }
+    // #pragma omp barrier
+    //         }
+    //     }
+    //     pulse_train >>= 1;
 
-    // print decoded value
-    for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-        printf( "%d\n", decoded_val[i] );
-    }
+    //     // print decoded value
+    //     for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
+    //         printf( "%d\n", decoded_val[i] );
+    //     }
 
     subslot_cnt++;
     consume_each( m_samples_per_symbol );

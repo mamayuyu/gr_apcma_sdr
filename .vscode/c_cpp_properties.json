@@ -4,13 +4,17 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "~/miniconda3/envs/gr310-apcma/include/"
+                "~/miniconda3/envs/gr310-apcma/include/",
+                "/home/haselab/miniconda3/envs/gr310-apcma/include"
             ],
             "defines": [],
             "intelliSenseMode": "linux-gcc-x64",
-            "compilerPath": "~/miniconda3/envs/gr310-apcma/bin/cc",
+            "compilerPath": "/home/haselab/miniconda3/envs/gr310-apcma/bin/g++",
             "cppStandard": "c++20",
-            "configurationProvider": "ms-vscode.cmake-tools"
+            "configurationProvider": "ms-vscode.cmake-tools",
+            "compilerArgs": [
+                "-I /home/haselab/miniconda3/envs/gr310/include/"
+            ]
         }
     ],
     "version": 4

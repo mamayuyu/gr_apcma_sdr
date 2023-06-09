@@ -45,7 +45,7 @@ class apcma_rx(gr.top_block):
         self.os_factor = os_factor = parameters['os_factor']
         self.number_of_bits = number_of_bits = parameters['number_of_bits']
         self.code_definition = code_definition = parameters['code_def']
-        self.extremum_weight = extremum_weight = 5
+        self.extremum_weight = extremum_weight = parameters['weight_extremum']
 
         ##################################################
         # Blocks
