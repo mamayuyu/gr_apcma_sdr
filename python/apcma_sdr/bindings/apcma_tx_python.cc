@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(apcma_tx.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(362218f2f47ff80e594f77572da525e5)                     */
+/* BINDTOOL_HEADER_FILE_HASH(2b866436aba51618efb2480e69ff3cb6)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -37,13 +37,14 @@ void
         .def( py::init( &apcma_tx::make ),
               py::arg( "sf" ),
               py::arg( "samp_rate" ),
-              py::arg( "os_factor" ),
+              py::arg( "band_width" ),
               py::arg( "code_def" ),
               py::arg( "N_bits" ),
               py::arg( "subslot_width" ),
               py::arg( "start_var" ),
               py::arg( "end_var" ),
-              py::arg( "number_of_sending" ),
+              py::arg( "number_of_transmission" ),
+              py::arg( "frame_period" ),
               D( apcma_tx, make ) )
 
 

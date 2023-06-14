@@ -27,7 +27,6 @@ include(GrPybind)
 ########################################################################
 # Python Bindings
 ########################################################################
-
 list(APPEND apcma_sdr_python_files
     apcma_rx_python.cc
     apcma_tx_python.cc python_bindings.cc)

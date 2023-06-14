@@ -14,32 +14,33 @@ namespace apcma_sdr {
 using input_type  = float;
 using output_type = gr_complex;
 apcma_tx::sptr
-    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_sending ) {
+    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t band_width, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ) {
     return gnuradio::make_block_sptr<apcma_tx_impl>(
-        sf, samp_rate, os_factor, code_def, N_bits, subslot_width, start_var, end_var, number_of_sending );
+        sf, samp_rate, band_width, code_def, N_bits, subslot_width, start_var, end_var, number_of_transmission, frame_period );
 }
 
 
 /*
      * The private constructor
      */
-apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_sending ):
+apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t band_width, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ):
     gr::block( "apcma_tx",
                gr::io_signature::make( 0, 0, sizeof( input_type ) ),
                gr::io_signature::make( 1, 1, sizeof( output_type ) ) ) {
     m_sf         = sf;
     m_samp_rate  = samp_rate;
-    m_os_factor  = os_factor;
-    m_band_width = samp_rate / os_factor;
+    m_band_width = band_width;
+    m_os_factor  = samp_rate / band_width;
 
     m_code_def      = code_def;
     m_N_bits        = N_bits;
     m_subslot_width = subslot_width;
 
-    m_number_of_bins     = ( 1u << m_sf );
-    m_samples_per_symbol = m_number_of_bins * m_os_factor;
-    m_upchirp.resize( m_number_of_bins );
-    m_downchirp.resize( m_number_of_bins );
+    m_number_of_bins      = ( 1u << m_sf );
+    m_samples_per_pulse   = m_number_of_bins * m_os_factor;
+    m_samples_per_subslot = m_subslot_width * m_os_factor;
+    m_upchirp.resize( m_samples_per_pulse );
+    build_upchirp( &m_upchirp[0], 0, sf, m_os_factor );
 
     m_start_var = start_var;
     m_end_var   = end_var;
@@ -47,18 +48,12 @@ apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor
     for ( int i = 0; i < ( m_end_var - m_start_var + 1 ); i++ ) {
         m_list_send_data[i] = m_start_var + i;
     }
-    m_nunber_of_transmission = number_of_sending;
+    m_number_of_transmission = number_of_transmission;
 
-
-    m_l_pulse_interval.resize( m_N_pulses - 1 );
-    m_l_mid_pulse = get_mid_pulse_vec( m_code_def, m_N_bits );
-
-    m_upchirp.resize( m_samples_per_symbol );
-    m_downchirp.resize( m_samples_per_symbol );
-    build_ref_chirps( &m_upchirp[0], &m_downchirp[0], m_sf );
-
-    m_output_buffer_size = 512;
-    m_frame_cnt          = 0;
+    transmission_state   = ON_SLEEPING;
+    m_avg_interval_slots = int( frame_period / ( 1u << m_sf / m_band_width * 1000 ) );
+    m_slot_cnt           = 0;
+    m_message_cnt        = 0;
 }
 
 /*
@@ -72,37 +67,32 @@ void
     ninput_items_required[0] = 0;
 }
 
-void
-    apcma_tx_impl::set_min_output_buffer( int port, long min_output_buffer ) {
-    port              = 0;
-    min_output_buffer = m_output_buffer_size;
-}
 
 void
     apcma_tx_impl::make_codeword_table( bool do_print ) {
     // APCMA パラメータの設定
     switch ( m_code_def ) {
-        case 0:    // Andi-4pulse
+        case 0:                // Andi-4pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 1:    // PaDi-4pulse(1)
+        case 1:                // PaDi-4pulse(1)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 2:    // PaDi-4pulse(2)
+        case 2:                // PaDi-4pulse(2)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 3:    // PaDi-4pulse(3)
+        case 3:                // PaDi-4pulse(3)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 6;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 4:    // Andi-5pulse
+        case 4:                // Andi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 5;
             m_N_pulses = 5;    // パルスの数を定義
             break;
-        case 5:    // PaDi-5pulse
+        case 5:                // PaDi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 6;
             m_N_pulses = 5;    // パルスの数を定義
         default:
@@ -117,7 +107,6 @@ void
                     第3項 -> 最終パルス
     */
     m_pulse_train_length = m_number_of_bins / m_subslot_width * ( 2 * ( m_N_pulses - 1 ) ) + ( m_length_c - ( m_N_pulses * 2 - 1 ) ) + 1;
-    pulse_train.resize( m_pulse_train_length, false );
 
     auto v_mid_pulse = get_mid_pulse_vec( m_code_def, m_N_bits );
     codeword_table.resize( 1u << m_N_bits );
@@ -131,21 +120,20 @@ void
                 // 1stパルス&guard slot(=m_samples_per_symbol / m_subslot_width * 2) + send data(=i)
                 // 最後のパルスのインデックス(=m_pulse_train_length - 1) - (1stパルス&guard slot(=m_samples_per_symbol / m_subslot_width * 2) + send data(=i))
                 // 最後のパルス(=m_pulse_train_length - 1)
-                codeword_table[i][0]                                              = true;
-                codeword_table[i][m_samples_per_symbol / m_subslot_width * 2 + i] = true;
-
-                codeword_table[i][m_pulse_train_length - 1 - ( m_samples_per_symbol / m_subslot_width * 2 + i )] = true;
-                codeword_table[i][m_pulse_train_length - 1]                                                      = true;
+                codeword_table[i][0]                                                                         = true;
+                codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                                = true;
+                codeword_table[i][m_pulse_train_length - 1 - ( m_number_of_bins / m_subslot_width * 2 + i )] = true;
+                codeword_table[i][m_pulse_train_length - 1]                                                  = true;
             case 4:
                 // 最初のパルス
                 // 1stパルス&guard slot(=m_samples_per_symbol / m_subslot_width * 2) + send data(=i)
                 // 最後のパルスのインデックス(=m_pulse_train_length - 1) - (1stパルス&guard slot(=m_samples_per_symbol / m_subslot_width * 2) + send data(=i))
                 // 最後のパルス(=m_pulse_train_length - 1)
-                codeword_table[i][0]                                                                         = true;
-                codeword_table[i][m_samples_per_symbol / m_subslot_width * 2 + i]                            = true;
-                codeword_table[i][m_samples_per_symbol / m_subslot_width * 4 + i + v_mid_pulse[i] - 1]       = true;
-                codeword_table[i][m_pulse_train_length - 1 - m_samples_per_symbol / m_subslot_width * 2 - i] = true;
-                codeword_table[i][m_pulse_train_length - 1]                                                  = true;
+                codeword_table[i][0]                                                                     = true;
+                codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                            = true;
+                codeword_table[i][m_number_of_bins / m_subslot_width * 4 + i + v_mid_pulse[i] - 1]       = true;
+                codeword_table[i][m_pulse_train_length - 1 - m_number_of_bins / m_subslot_width * 2 - i] = true;
+                codeword_table[i][m_pulse_train_length - 1]                                              = true;
         }
         if ( do_print )
             std::cout << i << " : " << codeword_table[i] << std::endl;
@@ -154,11 +142,24 @@ void
 
 std::vector<int>
     apcma_tx_impl::init_transmission() {
+    m_message_cnt++;
+    if ( m_message_cnt > m_number_of_transmission ) {
+        printf( "Finished sending!\n" );
+        std::exit( 1 );
+    }
     //////////////送信データを決めるブロック/////////////////////////////////////
     m_send_data = m_list_send_data[m_send_index];
-    printf( "Frame_cnt: %d,\tSend data: %d\n", m_frame_cnt, m_send_data );
+    if ( m_send_data < m_start_var || m_end_var < m_send_data ) {
+        std::cerr << RED << "Send data is out of range." << std::endl;
+        std::exit( 1 );
+    }
+    printf( "Frame_cnt: %d,\tSend data: %d\n", m_message_cnt, m_send_data );
     m_send_index = ( m_send_index + 1 ) % ( m_list_send_data.size() );
+    m_send_train = codeword_table[m_send_data];
     ///////////////////////////////////////////////////////////////////////////
+
+    m_interval_slots = m_avg_interval_slots;    // TODO: WaitのRandom化
+    m_slot_cnt       = 0;
 }
 
 int
@@ -168,15 +169,49 @@ int
                                  gr_vector_void_star       &output_items ) {
     auto in  = static_cast<const input_type *>( input_items[0] );
     auto out = static_cast<output_type *>( output_items[0] );
-    if ( m_frame_cnt == m_nunber_of_transmission ) {
-        printf( "Finished sending!\n" );
-        std::exit( 1 );
+
+    uint32_t output_offset = 0;
+    init_transmission();
+
+    switch ( transmission_state ) {
+        case ON_SLEEPING:    // 符号間休止を定義するcase
+            while ( true ) {
+                if ( noutput_items < m_interval_slots ) {
+                    std::fill( out + output_offset, out + output_offset + noutput_items, gr_complex( 0.0, 0.0 ) );
+                    output_offset += noutput_items;
+                    m_interval_slots -= noutput_items;
+                } else {
+                    std::fill( out + output_offset, out + output_offset + m_interval_slots, gr_complex( 0.0, 0.0 ) );
+                    output_offset += m_interval_slots;
+                    m_interval_slots -= m_interval_slots;
+                    transmission_state = ON_SENDING;
+                    break;
+                }
+            }
+            break;
+        case ON_SENDING:
+            while ( m_slot_cnt < m_pulse_train_length ) {
+                if ( m_send_train[m_slot_cnt] ) {
+                    if ( m_samples_per_pulse <= noutput_items - output_offset ) {
+                        memcpy( &out[output_offset], &m_upchirp[0], m_samples_per_pulse * sizeof( gr_complex ) );
+                        output_offset += m_samples_per_pulse;
+                        m_slot_cnt += m_samples_per_pulse / m_samples_per_subslot;
+                    } else {
+                        break;
+                    }
+                } else {
+                    if ( m_samples_per_subslot <= noutput_items - output_offset ) {
+                        std::fill( out + output_offset, out + output_offset + m_samples_per_subslot, gr_complex( 0.0, 0.0 ) );
+                        output_offset += m_samples_per_subslot;
+                        m_slot_cnt++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            break;
     }
-
-
-    m_frame_cnt++;
-    consume_each( noutput_items );
-    return noutput_items;
+    return output_offset;
 }
 
 } /* namespace apcma_sdr */
