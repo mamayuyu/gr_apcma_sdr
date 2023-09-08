@@ -3,7 +3,7 @@
         {
             "type": "cppbuild",
             "label": "C/C++: cpp アクティブなファイルのビルド",
-            "command": "/home/haselab/miniconda3/envs/gr310-apcma/bin/g++",
+            "command": "/usr/bin/g++",
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
@@ -14,16 +14,14 @@
             "options": {
                 "cwd": "${fileDirname}"
             },
-            "problemMatcher": [
-                "$gcc"
-            ],
+            "problemMatcher": ["$gcc"],
             "group": "build",
             "detail": "デバッガーによって生成されたタスク。"
         },
         {
             "type": "cppbuild",
             "label": "C/C++: cpp アクティブなファイルのビルド",
-            "command": "/home/haselab/miniconda3/envs/gr310-apcma/bin/g++",
+            "command": "/usr/bin/g++",
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
@@ -34,9 +32,7 @@
             "options": {
                 "cwd": "${fileDirname}"
             },
-            "problemMatcher": [
-                "$gcc"
-            ],
+            "problemMatcher": ["$gcc"],
             "group": {
                 "kind": "build",
                 "isDefault": true
