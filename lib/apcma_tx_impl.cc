@@ -50,12 +50,13 @@ apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t band_widt
     }
     m_number_of_transmission = number_of_transmission;
 
-    transmission_state = ON_SLEEPING;
+    transmission_state = FINISHED_SENDING;
     m_avg_interval     = frame_period;
     m_message_cnt      = 0;
     m_send_index       = 0;
 
     make_codeword_table( false );
+    m_send_samples.resize( ( m_pulse_train_length + ( m_number_of_bins / m_subslot_width - 1 ) ) * m_samples_per_subslot );
 }
 
 /*
@@ -156,7 +157,7 @@ void
     m_message_cnt++;
     if ( m_message_cnt > m_number_of_transmission ) {
         printf( "Finished sending!\n" );
-        std::exit( 1 );
+        std::exit( 0 );
     }
     //////////////送信データを決めるブロック/////////////////////////////////////
     m_send_data = m_list_send_data[m_send_index];
@@ -171,7 +172,7 @@ void
 
 
     m_send_train = codeword_table[m_send_data];
-    m_send_samples.resize( ( m_send_train.size() + ( m_number_of_bins / m_subslot_width - 1 ) ) * m_samples_per_subslot, gr_complex( 0.0, 0.0 ) );
+    std::fill(m_send_samples.begin(), m_send_samples.end(), gr_complex(0.0, 0.0));
     for ( int i = 0; i < m_send_train.size(); i++ ) {
         if ( m_send_train[i] ) {
             std::memcpy( &m_send_samples[0] + i * m_samples_per_subslot,
@@ -180,7 +181,7 @@ void
         }
     }
 
-    m_interval_samples = int( m_avg_interval / 1000 * m_samp_rate );    // TODO: WaitのRandom化
+    m_interval_samples = int( double(m_avg_interval) / 1000.0 * double(m_samp_rate) );    // TODO: WaitのRandom化
     m_samples_cnt      = 0;
     transmission_state = ON_SLEEPING;
 }
@@ -209,28 +210,7 @@ int
                 transmission_state = ON_SENDING;
             }
             break;
-        case ON_SENDING:
-            // while ( true ) {
-            //     printf( "loop, %d, %d\n", m_samples_per_pulse, noutput_items );
-            //     if ( m_send_train[m_slot_cnt] ) {
-            //         if ( m_samples_per_pulse - m_samples_cnt <= noutput_items - output_offset ) {
-            //             memcpy( &out[output_offset], &m_upchirp[m_samples_cnt], ( m_samples_per_pulse - m_samples_cnt ) * sizeof( gr_complex ) );
-            //             output_offset += m_samples_per_pulse;
-            //             m_slot_cnt += m_samples_per_pulse / m_samples_per_subslot;
-            //         } else {
-            //             break;
-            //         }
-            //     } else {
-            //         if ( m_samples_per_subslot <= noutput_items - output_offset ) {
-            //             std::fill( out + output_offset, out + output_offset + m_samples_per_subslot, gr_complex( 0.0, 0.0 ) );
-            //             output_offset += m_samples_per_subslot;
-            //             m_slot_cnt++;
-            //         } else {
-            //             break;
-            //         }
-            //     }
-            // }
-
+        case ON_SENDING:    // 符号を送信するcase
             if ( noutput_items < m_send_samples.size() - m_samples_cnt ) {
                 memcpy( &out[0], &m_send_samples[m_samples_cnt], noutput_items * sizeof( gr_complex ) );
                 output_offset += noutput_items;
