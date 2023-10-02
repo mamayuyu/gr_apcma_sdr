@@ -33,6 +33,30 @@ options:
     state: enabled
 
 blocks:
+- name: band_width
+  id: variable
+  parameters:
+    comment: ''
+    value: 250e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 132.0]
+    rotation: 0
+    state: enabled
+- name: center_freq
+  id: variable
+  parameters:
+    comment: ''
+    value: 920e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [112, 132.0]
+    rotation: 0
+    state: enabled
 - name: code_definition
   id: variable
   parameters:
@@ -61,19 +85,19 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '1'
+    value: int(samp_rate/band_width)
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [120, 132.0]
+    coordinate: [224, 132.0]
     rotation: 0
     state: enabled
 - name: samp_rate
   id: variable
   parameters:
     comment: ''
-    value: '250000'
+    value: 1e6
   states:
     bus_sink: false
     bus_source: false
@@ -90,7 +114,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 132.0]
+    coordinate: [8, 196.0]
     rotation: 0
     state: enabled
 - name: sliding_width
@@ -102,7 +126,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [128, 196.0]
+    coordinate: [224, 196.0]
     rotation: 0
     state: enabled
 - name: subslot_width
@@ -114,7 +138,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [8, 196.0]
+    coordinate: [112, 196.0]
     rotation: 0
     state: enabled
 - name: threshold
@@ -126,7 +150,19 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [248, 196.0]
+    coordinate: [8, 340.0]
+    rotation: 0
+    state: enabled
+- name: transition_bw
+  id: variable
+  parameters:
+    comment: ''
+    value: '2000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [424, 132.0]
     rotation: 0
     state: enabled
 - name: apcma_sdr_apcma_rx_0
@@ -137,8 +173,9 @@ blocks:
     alias: ''
     code_def: code_definition
     comment: ''
+    extremum_weight: '1'
     os_factor: os_factor
-    samp_rate: samp_rate
+    samp_rate: int(samp_rate)
     sf: sf
     sliding_width: sliding_width
     subslot_width: subslot_width
@@ -147,7 +184,27 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [904, 132.0]
+    coordinate: [1216, 604.0]
+    rotation: 0
+    state: true
+- name: fir_filter_xxx_0
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: os_factor
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor),
+      transition_bw)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [888, 660.0]
     rotation: 0
     state: true
 - name: uhd_usrp_source_0
@@ -187,7 +244,7 @@ blocks:
     ant7: '"RX2"'
     ant8: '"RX2"'
     ant9: '"RX2"'
-    bw0: samp_rate / os_factor
+    bw0: int(band_width)
     bw1: '0'
     bw10: '0'
     bw11: '0'
@@ -219,7 +276,7 @@ blocks:
     bw7: '0'
     bw8: '0'
     bw9: '0'
-    center_freq0: 920e6
+    center_freq0: int(center_freq)
     center_freq1: '0'
     center_freq10: '0'
     center_freq11: '0'
@@ -583,12 +640,13 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [472, 140.0]
+    coordinate: [496, 620.0]
     rotation: 0
     state: enabled
 
 connections:
-- [uhd_usrp_source_0, '0', apcma_sdr_apcma_rx_0, '0']
+- [fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
+- [uhd_usrp_source_0, '0', fir_filter_xxx_0, '0']
 
 metadata:
   file_format: 1

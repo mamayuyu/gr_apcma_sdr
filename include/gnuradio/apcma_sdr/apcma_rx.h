@@ -32,8 +32,6 @@ class APCMA_SDR_API apcma_rx: virtual public gr::block {
      * creating new instances.
      */
     static sptr make( int   sf,
-                      int   samp_rate,
-                      int   os_factor,
                       int   code_def,
                       int   N_bits,
                       int   subslot_width,

@@ -15,28 +15,24 @@ namespace apcma_sdr {
 using input_type  = gr_complex;
 using output_type = float;
 apcma_rx::sptr
-    apcma_rx::make( int sf, int samp_rate, int os_factor, int code_def, int N_bits, int subslot_width, int sliding_width, float threshold, int extremum_weight ) {
-    return gnuradio::make_block_sptr<apcma_rx_impl>( sf, samp_rate, os_factor, code_def, N_bits, subslot_width, sliding_width, threshold, extremum_weight );
+    apcma_rx::make( int sf, int code_def, int N_bits, int subslot_width, int sliding_width, float threshold, int extremum_weight ) {
+    return gnuradio::make_block_sptr<apcma_rx_impl>( sf, code_def, N_bits, subslot_width, sliding_width, threshold, extremum_weight );
 }
 
 
 /*
  * The private constructor
  */
-apcma_rx_impl::apcma_rx_impl( int sf, int samp_rate, int os_factor, int code_def, int N_bits, int subslot_width, int sliding_width, float threshold, int extremum_weight ):
+apcma_rx_impl::apcma_rx_impl( int sf, int code_def, int N_bits, int subslot_width, int sliding_width, float threshold, int extremum_weight ):
     gr::block( "apcma_rx",
                gr::io_signature::make( 1, 1, sizeof( input_type ) ),
                gr::io_signature::make( 0, 0, sizeof( output_type ) ) ) {
     m_sf              = sf;
-    m_samp_rate       = samp_rate;
-    m_band_width      = samp_rate / os_factor;
     m_N_bits          = N_bits;
-    m_os_factor       = os_factor;
     m_code_def        = code_def;
     m_sliding_width   = sliding_width;
     m_subslot_width   = subslot_width;
     m_threshold       = threshold;
-    m_extremum_weight = extremum_weight;
 
     if ( m_sliding_width > m_subslot_width ) {
         std::cerr << "Sliding width must be smaller than subslot width!" << std::endl;
@@ -47,7 +43,6 @@ apcma_rx_impl::apcma_rx_impl( int sf, int samp_rate, int os_factor, int code_def
     sliding_cnt = 0;
 
     m_number_of_bins     = ( 1u << m_sf );
-    m_samples_per_symbol = m_subslot_width * m_os_factor;
     m_upchirp.resize( m_number_of_bins );
     m_downchirp.resize( m_number_of_bins );
 
@@ -102,7 +97,7 @@ apcma_rx_impl::~apcma_rx_impl() {
 
 void
     apcma_rx_impl::forecast( int noutput_items, gr_vector_int& ninput_items_required ) {
-    ninput_items_required[0] = m_os_factor * 1 << ( m_sf + 1 );
+    ninput_items_required[0] = 1 << ( m_sf + 1 );
 }
 
 
@@ -176,34 +171,14 @@ boost::dynamic_bitset<>
     // ピークを検出
     boost::dynamic_bitset<> is_peak_bin( m_number_of_bins, false );
     for ( int i = 0; i < m_number_of_bins; i++ ) {
-        bool is_extremum = true;
-        for ( int j = 1; j < m_extremum_weight; j++ ) {
-            if ( ! ( fft_mag[( i - j < 0 ) ? 0 : ( i - j )] <= fft_mag[i] ) ) {
-                is_extremum = false;
-                break;
-            }
-            if ( ! ( fft_mag[i] >= fft_mag[( ( i + j ) >= m_number_of_bins ) ? ( m_number_of_bins - 1 ) : ( i + j )] ) ) {
-                is_extremum = false;
-                break;
-            }
-        }
-
         bool is_above_threshold = ( fft_mag[i] > m_threshold );    // threholdを超えているか判断
-        if ( /*is_extremum && */ is_above_threshold ) {
+        if ( is_above_threshold ) {
             is_peak_bin[i] = true;
-            // printf( "%4d, %3.4f\n", i, fft_mag[i] );
         }
     }
     return is_peak_bin;
 }
 
-
-/**
- * @brief 
- * 
- * @return true subslot is on
- * @return false subslot is off
- */
 
 /**
  * @brief 
@@ -238,47 +213,42 @@ int
                                  gr_vector_void_star&       output_items ) {
     auto in = static_cast<const input_type*>( input_items[0] );
 
-
-    gr_complex       in_downed[m_number_of_bins * 2];
     std::vector<int> decoded_val;
-    // Down sampling
-    for ( uint32_t i = 0; i < m_number_of_bins * 2; i++ )
-        in_downed[i] = in[int( i * m_os_factor )];
 
     // Pulse detecting
     std::vector<int> virtual_freq_offset;
-    bool             is_subslot_on = pulse_detection( &in_downed[0], virtual_freq_offset );
+    bool             is_subslot_on = pulse_detection( &in[0], virtual_freq_offset );
     if ( is_subslot_on ) {
         pulse_train.set( m_pulse_train_length - 1 );
         std::cout << subslot_cnt << std::endl;
     }
 
     //shift register
-    //     if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
-    // #pragma omp parallel
-    //         {
-    // #pragma omp for
-    //             for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
-    // #pragma omp critical( crit_cout )
-    //                 {
-    //                     if ( codeword_table[i].is_subset_of( pulse_train ) ) {
-    //                         decoded_val.push_back( i );
-    //                     }
-    //                 }
-    //             }
-    // #pragma omp barrier
-    //         }
-    //     }
-    //     pulse_train >>= 1;
+        if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
+    #pragma omp parallel
+            {
+    #pragma omp for
+                for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
+    #pragma omp critical( crit_cout )
+                    {
+                        if ( codeword_table[i].is_subset_of( pulse_train ) ) {
+                            decoded_val.push_back( i );
+                        }
+                    }
+                }
+    #pragma omp barrier
+            }
+        }
+        pulse_train >>= 1;
 
-    //     // print decoded value
-    //     for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-    //         printf( "%d\n", decoded_val[i] );
-    //     }
+        // print decoded value
+        for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
+            printf( "%d\n", decoded_val[i] );
+        }
 
     subslot_cnt++;
-    consume_each( m_samples_per_symbol );
-    return m_samples_per_symbol;
+    consume_each( m_number_of_bins );
+    return m_number_of_bins;
 }
 }    // namespace apcma_sdr
 } /* namespace gr */

@@ -156,6 +156,7 @@ blocks:
     alias: ''
     code_def: code_definition
     comment: ''
+    extremum_weight: '1'
     os_factor: os_factor
     samp_rate: samp_rate
     sf: sf

@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(apcma_rx.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(764968db782a641a3c9475edb6c7438f)                     */
+/* BINDTOOL_HEADER_FILE_HASH(6d015fe5a47705082b52d3e3be9bbfcb)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -36,8 +36,6 @@ void
 
         .def( py::init( &apcma_rx::make ),
               py::arg( "sf" ),
-              py::arg( "samp_rate" ),
-              py::arg( "os_factor" ),
               py::arg( "code_def" ),
               py::arg( "N_bits" ),
               py::arg( "subslot_width" ),

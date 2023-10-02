@@ -43,13 +43,8 @@ std::ostream&
 
 class apcma_rx_impl: public apcma_rx {
   private:
-    uint32_t m_bw;           ///< Bandwidth
-    uint32_t m_samp_rate;    ///< Sampling rate
     uint8_t  m_sf;           ///< Spreading factor
-    uint8_t  m_os_factor;    ///< oversampling factor
-
     uint8_t  m_N_bits;           ///< payload length
-    uint32_t m_band_width;       ///< Band width
     uint8_t  m_code_def;         ///< Code definition
     uint32_t m_subslot_width;    ///< Subslot width
 
@@ -83,8 +78,6 @@ class apcma_rx_impl: public apcma_rx {
 
   public:
     apcma_rx_impl( int   sf,
-                   int   samp_rate,
-                   int   os_factor,
                    int   code_def,
                    int   N_bits,
                    int   subslot_width,
