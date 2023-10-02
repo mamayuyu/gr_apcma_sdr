@@ -220,7 +220,7 @@ int
     bool             is_subslot_on = pulse_detection( &in[0], virtual_freq_offset );
     if ( is_subslot_on ) {
         pulse_train.set( m_pulse_train_length - 1 );
-        std::cout << subslot_cnt << std::endl;
+        // std::cout << subslot_cnt << std::endl;
     }
 
     //shift register
@@ -243,7 +243,7 @@ int
 
         // print decoded value
         for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-            printf( "%d\n", decoded_val[i] );
+            printf( "RX:\tdata -> %d\n", decoded_val[i] );
         }
 
     subslot_cnt++;
