@@ -9,7 +9,6 @@
 # Author: Atsushi Nakamura
 # GNU Radio version: 3.10.3.0
 
-from gnuradio import analog
 from gnuradio import apcma_sdr
 from gnuradio import blocks
 from gnuradio import gr
@@ -22,7 +21,9 @@ from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
 
 
-class operation_chack(gr.top_block):
+
+
+class operation_check(gr.top_block):
 
     def __init__(self):
         gr.top_block.__init__(self, "Operation check", catch_exceptions=True)
@@ -30,33 +31,36 @@ class operation_chack(gr.top_block):
         ##################################################
         # Variables
         ##################################################
+        self.sf = sf = 7
         self.threshold = threshold = 0.1
         self.subslot_width = subslot_width = 128
-        self.sliding_width = sliding_width = 32
-        self.sf = sf = 7
+        self.sliding_width = sliding_width = 2**sf
         self.samp_rate = samp_rate = 250000
         self.os_factor = os_factor = 1
         self.number_of_bits = number_of_bits = 8
         self.code_definition = code_definition = 4
-        self.extremum_weight = extremum_weight = 5
 
         ##################################################
         # Blocks
         ##################################################
-        self.blocks_throttle_0 = blocks.throttle(
-            gr.sizeof_gr_complex*1, samp_rate, True)
-        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(
-            sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, sliding_width, threshold, extremum_weight)
-        self.analog_noise_source_x_0 = analog.noise_source_c(
-            analog.GR_GAUSSIAN, 1, 0)
+        self.blocks_throttle_0 = blocks.throttle(gr.sizeof_gr_complex*1, samp_rate,True)
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000)
+        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
+
 
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.analog_noise_source_x_0, 0),
-                     (self.blocks_throttle_0, 0))
-        self.connect((self.blocks_throttle_0, 0),
-                     (self.apcma_sdr_apcma_rx_0, 0))
+        self.connect((self.apcma_sdr_apcma_tx_0, 0), (self.blocks_throttle_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.apcma_sdr_apcma_rx_0, 0))
+
+
+    def get_sf(self):
+        return self.sf
+
+    def set_sf(self, sf):
+        self.sf = sf
+        self.set_sliding_width(2**self.sf)
 
     def get_threshold(self):
         return self.threshold
@@ -75,12 +79,6 @@ class operation_chack(gr.top_block):
 
     def set_sliding_width(self, sliding_width):
         self.sliding_width = sliding_width
-
-    def get_sf(self):
-        return self.sf
-
-    def set_sf(self, sf):
-        self.sf = sf
 
     def get_samp_rate(self):
         return self.samp_rate
@@ -108,7 +106,9 @@ class operation_chack(gr.top_block):
         self.code_definition = code_definition
 
 
-def main(top_block_cls=operation_chack, options=None):
+
+
+def main(top_block_cls=operation_check, options=None):
     if gr.enable_realtime_scheduling() != gr.RT_OK:
         print("Error: failed to enable real-time scheduling.")
     tb = top_block_cls()

@@ -14,23 +14,22 @@ namespace apcma_sdr {
 using input_type  = float;
 using output_type = gr_complex;
 apcma_tx::sptr
-    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t band_width, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ) {
+    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ) {
     return gnuradio::make_block_sptr<apcma_tx_impl>(
-        sf, samp_rate, band_width, code_def, N_bits, subslot_width, start_var, end_var, number_of_transmission, frame_period );
+        sf, samp_rate, os_factor, code_def, N_bits, subslot_width, start_var, end_var, number_of_transmission, frame_period );
 }
 
 
 /*
      * The private constructor
      */
-apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t band_width, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ):
+apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ):
     gr::block( "apcma_tx",
                gr::io_signature::make( 0, 0, sizeof( input_type ) ),
                gr::io_signature::make( 1, 1, sizeof( output_type ) ) ) {
     m_sf         = sf;
     m_samp_rate  = samp_rate;
-    m_band_width = band_width;
-    m_os_factor  = samp_rate / band_width;
+    m_os_factor  = os_factor;
 
     m_code_def      = code_def;
     m_N_bits        = N_bits;
@@ -166,7 +165,7 @@ void
         std::cerr << RED << "(" << __FILE__ << ":" << __LINE__ << ")" << std::endl;
         std::exit( 1 );
     }
-    printf( "Frame_cnt: %d,\tSend data: %d\n", m_message_cnt, m_send_data );
+    printf( "TX:\tSend data -> %d, Frame_cnt -> %d\n", m_send_data, m_message_cnt );
     m_send_index = ( m_send_index + 1 ) % ( m_list_send_data.size() );
     ///////////////////////////////////////////////////////////////////////////
 

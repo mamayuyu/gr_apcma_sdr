@@ -11,7 +11,7 @@ options:
     gen_linking: dynamic
     generate_options: no_gui
     hier_block_src_path: '.:'
-    id: operation_chack
+    id: operation_check
     max_nouts: '0'
     output_language: python
     placement: (0,0)
@@ -66,7 +66,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [120, 140.0]
+    coordinate: [128, 140.0]
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -90,14 +90,14 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 140.0]
+    coordinate: [248, 140.0]
     rotation: 0
     state: enabled
 - name: sliding_width
   id: variable
   parameters:
     comment: ''
-    value: '32'
+    value: 2**sf
   states:
     bus_sink: false
     bus_source: false
@@ -129,25 +129,6 @@ blocks:
     coordinate: [248, 204.0]
     rotation: 0
     state: enabled
-- name: analog_noise_source_x_0
-  id: analog_noise_source_x
-  parameters:
-    affinity: ''
-    alias: ''
-    amp: '1'
-    comment: ''
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    noise_type: analog.GR_GAUSSIAN
-    seed: '0'
-    type: complex
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [448, 164.0]
-    rotation: 0
-    state: true
 - name: apcma_sdr_apcma_rx_0
   id: apcma_sdr_apcma_rx
   parameters:
@@ -156,6 +137,7 @@ blocks:
     alias: ''
     code_def: code_definition
     comment: ''
+    extremum_weight: '1'
     os_factor: os_factor
     samp_rate: samp_rate
     sf: sf
@@ -166,7 +148,32 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [896, 124.0]
+    coordinate: [1448, 348.0]
+    rotation: 0
+    state: true
+- name: apcma_sdr_apcma_tx_0
+  id: apcma_sdr_apcma_tx
+  parameters:
+    N_bits: number_of_bits
+    affinity: ''
+    alias: ''
+    code_def: code_definition
+    comment: ''
+    end_var: '128'
+    frame_period: '5000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    number_of_transmission: '1000'
+    os_factor: os_factor
+    samp_rate: samp_rate
+    sf: sf
+    start_var: '128'
+    subslot_width: subslot_width
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [656, 340.0]
     rotation: 0
     state: true
 - name: blocks_throttle_0
@@ -185,13 +192,34 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [648, 180.0]
+    coordinate: [952, 412.0]
     rotation: 0
     state: true
+- name: fir_filter_xxx_0
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: ''
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1152, 236.0]
+    rotation: 0
+    state: disabled
 
 connections:
-- [analog_noise_source_x_0, '0', blocks_throttle_0, '0']
+- [apcma_sdr_apcma_tx_0, '0', blocks_throttle_0, '0']
 - [blocks_throttle_0, '0', apcma_sdr_apcma_rx_0, '0']
+- [blocks_throttle_0, '0', fir_filter_xxx_0, '0']
+- [fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
 
 metadata:
   file_format: 1

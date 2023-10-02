@@ -31,7 +31,7 @@ class APCMA_SDR_API apcma_tx: virtual public gr::block {
        * class. apcma_sdr::apcma_tx::make is the public interface for
        * creating new instances.
        */
-    static sptr make( uint8_t sf, uint32_t samp_rate, uint32_t band_width, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period );
+    static sptr make( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period );
 };
 
 }    // namespace apcma_sdr

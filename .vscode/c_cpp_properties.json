@@ -8,14 +8,14 @@
                 "/usr/local/include",
                 "~/prefix-3.10/include",
                 "${workspaceFolder}/include",
-                "/home/haselab/miniconda3/envs/gr310-apcma/include"
+                "~/miniconda3/envs/gr310-apcma/include"
             ],
             "defines": [],
             "intelliSenseMode": "linux-gcc-x64",
             "compilerPath": "/bin/cmake",
             "cppStandard": "c++20",
             "configurationProvider": "ms-vscode.cmake-tools",
-            "compilerArgs": ["-I/home/haselab/miniconda3/envs/gr310/include/"],
+            "compilerArgs": ["-I ~/miniconda3/envs/gr310/include/"],
             "cStandard": "c23"
         }
     ],

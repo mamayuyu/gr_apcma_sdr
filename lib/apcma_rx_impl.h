@@ -49,7 +49,6 @@ class apcma_rx_impl: public apcma_rx {
     uint8_t  m_os_factor;    ///< oversampling factor
 
     uint8_t  m_N_bits;           ///< payload length
-    uint32_t m_band_width;       ///< Band width
     uint8_t  m_code_def;         ///< Code definition
     uint32_t m_subslot_width;    ///< Subslot width
 

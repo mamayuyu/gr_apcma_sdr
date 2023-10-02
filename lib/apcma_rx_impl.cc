@@ -29,7 +29,6 @@ apcma_rx_impl::apcma_rx_impl( int sf, int samp_rate, int os_factor, int code_def
                gr::io_signature::make( 0, 0, sizeof( output_type ) ) ) {
     m_sf              = sf;
     m_samp_rate       = samp_rate;
-    m_band_width      = samp_rate / os_factor;
     m_N_bits          = N_bits;
     m_os_factor       = os_factor;
     m_code_def        = code_def;
@@ -250,31 +249,31 @@ int
     bool             is_subslot_on = pulse_detection( &in_downed[0], virtual_freq_offset );
     if ( is_subslot_on ) {
         pulse_train.set( m_pulse_train_length - 1 );
-        std::cout << subslot_cnt << std::endl;
+        // std::cout << subslot_cnt << std::endl;
     }
 
     //shift register
-    //     if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
-    // #pragma omp parallel
-    //         {
-    // #pragma omp for
-    //             for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
-    // #pragma omp critical( crit_cout )
-    //                 {
-    //                     if ( codeword_table[i].is_subset_of( pulse_train ) ) {
-    //                         decoded_val.push_back( i );
-    //                     }
-    //                 }
-    //             }
-    // #pragma omp barrier
-    //         }
-    //     }
-    //     pulse_train >>= 1;
+        if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
+    #pragma omp parallel
+            {
+    #pragma omp for
+                for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
+    #pragma omp critical( crit_cout )
+                    {
+                        if ( codeword_table[i].is_subset_of( pulse_train ) ) {
+                            decoded_val.push_back( i );
+                        }
+                    }
+                }
+    #pragma omp barrier
+            }
+        }
+        pulse_train >>= 1;
 
-    //     // print decoded value
-    //     for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-    //         printf( "%d\n", decoded_val[i] );
-    //     }
+        // print decoded value
+        for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
+            printf( "RX:\tdata -> %d\n", decoded_val[i] );
+        }
 
     subslot_cnt++;
     consume_each( m_samples_per_symbol );
