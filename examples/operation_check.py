@@ -11,8 +11,9 @@
 
 from gnuradio import apcma_sdr
 from gnuradio import blocks
-from gnuradio import gr
+from gnuradio import filter
 from gnuradio.filter import firdes
+from gnuradio import gr
 from gnuradio.fft import window
 import sys
 import signal
@@ -31,36 +32,58 @@ class operation_check(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.sf = sf = 7
+        self.samp_rate = samp_rate = 1e6
+        self.band_width = band_width = 250e3
+        self.transition_bw = transition_bw = 2000
         self.threshold = threshold = 0.1
         self.subslot_width = subslot_width = 128
-        self.sliding_width = sliding_width = 2**sf
-        self.samp_rate = samp_rate = 250000
-        self.os_factor = os_factor = 1
+        self.sliding_width = sliding_width = 128
+        self.sf = sf = 7
+        self.os_factor = os_factor = int(samp_rate/band_width)
         self.number_of_bits = number_of_bits = 8
         self.code_definition = code_definition = 4
+        self.center_freq = center_freq = 920e6
 
         ##################################################
         # Blocks
         ##################################################
+        self.fir_filter_xxx_0 = filter.fir_filter_ccc(os_factor, firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor), transition_bw))
+        self.fir_filter_xxx_0.declare_sample_delay(0)
         self.blocks_throttle_0 = blocks.throttle(gr.sizeof_gr_complex*1, samp_rate,True)
-        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000)
-        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(samp_rate), os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000)
+        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(sf, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
 
 
         ##################################################
         # Connections
         ##################################################
         self.connect((self.apcma_sdr_apcma_tx_0, 0), (self.blocks_throttle_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.apcma_sdr_apcma_rx_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.fir_filter_xxx_0, 0))
+        self.connect((self.fir_filter_xxx_0, 0), (self.apcma_sdr_apcma_rx_0, 0))
 
 
-    def get_sf(self):
-        return self.sf
+    def get_samp_rate(self):
+        return self.samp_rate
 
-    def set_sf(self, sf):
-        self.sf = sf
-        self.set_sliding_width(2**self.sf)
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.set_os_factor(int(self.samp_rate/self.band_width))
+        self.blocks_throttle_0.set_sample_rate(self.samp_rate)
+        self.fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
+
+    def get_band_width(self):
+        return self.band_width
+
+    def set_band_width(self, band_width):
+        self.band_width = band_width
+        self.set_os_factor(int(self.samp_rate/self.band_width))
+
+    def get_transition_bw(self):
+        return self.transition_bw
+
+    def set_transition_bw(self, transition_bw):
+        self.transition_bw = transition_bw
+        self.fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
 
     def get_threshold(self):
         return self.threshold
@@ -80,18 +103,18 @@ class operation_check(gr.top_block):
     def set_sliding_width(self, sliding_width):
         self.sliding_width = sliding_width
 
-    def get_samp_rate(self):
-        return self.samp_rate
+    def get_sf(self):
+        return self.sf
 
-    def set_samp_rate(self, samp_rate):
-        self.samp_rate = samp_rate
-        self.blocks_throttle_0.set_sample_rate(self.samp_rate)
+    def set_sf(self, sf):
+        self.sf = sf
 
     def get_os_factor(self):
         return self.os_factor
 
     def set_os_factor(self, os_factor):
         self.os_factor = os_factor
+        self.fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
 
     def get_number_of_bits(self):
         return self.number_of_bits
@@ -104,6 +127,12 @@ class operation_check(gr.top_block):
 
     def set_code_definition(self, code_definition):
         self.code_definition = code_definition
+
+    def get_center_freq(self):
+        return self.center_freq
+
+    def set_center_freq(self, center_freq):
+        self.center_freq = center_freq
 
 
 
