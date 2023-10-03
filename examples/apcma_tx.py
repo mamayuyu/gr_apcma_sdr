@@ -37,33 +37,36 @@ class apcma_tx(gr.top_block):
         self.samp_rate = samp_rate = 250000
         self.number_of_bits = number_of_bits = 8
         self.code_definition = code_definition = 4
-        self.band_width = band_width = 50000
+        self.center_freq = center_freq = 920e6
+        self.band_width = band_width = 250000
 
         ##################################################
         # Blocks
         ##################################################
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("", '')),
+            ",".join(("addr=192.168.10.2", '')),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
-                channels=list(range(0, 1)),
+                channels=list(range(0,1)),
             ),
             "",
         )
         self.uhd_usrp_sink_0.set_samp_rate(samp_rate)
-        # self.uhd_usrp_sink_0.set_time_unknown_pps(uhd.time_spec(0))
+        self.uhd_usrp_sink_0.set_time_now(uhd.time_spec(time.time()), uhd.ALL_MBOARDS)
 
-        self.uhd_usrp_sink_0.set_center_freq(100e3, 0)
+        self.uhd_usrp_sink_0.set_center_freq(center_freq, 0)
         self.uhd_usrp_sink_0.set_antenna("TX/RX", 0)
-        self.uhd_usrp_sink_0.set_gain(70, 0)
-        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(
-            sf, samp_rate, band_width, code_definition, number_of_bits, subslot_width, 0, 31, 1000, 10000)
+        self.uhd_usrp_sink_0.set_bandwidth(band_width, 0)
+        self.uhd_usrp_sink_0.set_gain(50, 0)
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(samp_rate), (int(samp_rate/band_width)), code_definition, number_of_bits, subslot_width, 0, 32, 1000, 5000)
+
 
         ##################################################
         # Connections
         ##################################################
         self.connect((self.apcma_sdr_apcma_tx_0, 0), (self.uhd_usrp_sink_0, 0))
+
 
     def get_subslot_width(self):
         return self.subslot_width
@@ -96,11 +99,21 @@ class apcma_tx(gr.top_block):
     def set_code_definition(self, code_definition):
         self.code_definition = code_definition
 
+    def get_center_freq(self):
+        return self.center_freq
+
+    def set_center_freq(self, center_freq):
+        self.center_freq = center_freq
+        self.uhd_usrp_sink_0.set_center_freq(self.center_freq, 0)
+
     def get_band_width(self):
         return self.band_width
 
     def set_band_width(self, band_width):
         self.band_width = band_width
+        self.uhd_usrp_sink_0.set_bandwidth(self.band_width, 0)
+
+
 
 
 def main(top_block_cls=apcma_tx, options=None):
@@ -118,7 +131,7 @@ def main(top_block_cls=apcma_tx, options=None):
     tb.start()
 
     try:
-        input('')
+        input('Press Enter to quit: ')
     except EOFError:
         pass
     tb.stop()

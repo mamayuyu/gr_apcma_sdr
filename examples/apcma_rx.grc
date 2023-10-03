@@ -182,19 +182,20 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1216, 604.0]
+    coordinate: [1168, 316.0]
     rotation: 0
     state: true
-- name: fir_filter_xxx_0
-  id: fir_filter_xxx
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
   parameters:
     affinity: ''
     alias: ''
+    center_freq: '0'
     comment: ''
     decim: os_factor
     maxoutbuf: '0'
     minoutbuf: '0'
-    samp_delay: '0'
+    samp_rate: samp_rate
     taps: firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor),
       transition_bw)
     type: ccc
@@ -202,7 +203,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [888, 660.0]
+    coordinate: [816, 340.0]
     rotation: 0
     state: true
 - name: uhd_usrp_source_0
@@ -638,13 +639,13 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [496, 620.0]
+    coordinate: [440, 300.0]
     rotation: 0
     state: enabled
 
 connections:
-- [fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
-- [uhd_usrp_source_0, '0', fir_filter_xxx_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
+- [uhd_usrp_source_0, '0', freq_xlating_fir_filter_xxx_0, '0']
 
 metadata:
   file_format: 1
