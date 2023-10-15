@@ -199,6 +199,7 @@ blocks:
     minoutbuf: '0'
     number_of_transmission: '1000'
     os_factor: os_factor
+    randomized_interval: 'True'
     samp_rate: int(samp_rate)
     sf: sf
     start_var: '128'

@@ -14,22 +14,22 @@ namespace apcma_sdr {
 using input_type  = float;
 using output_type = gr_complex;
 apcma_tx::sptr
-    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ) {
+    apcma_tx::make( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period, bool randomized_interval ) {
     return gnuradio::make_block_sptr<apcma_tx_impl>(
-        sf, samp_rate, os_factor, code_def, N_bits, subslot_width, start_var, end_var, number_of_transmission, frame_period );
+        sf, samp_rate, os_factor, code_def, N_bits, subslot_width, start_var, end_var, number_of_transmission, frame_period, randomized_interval );
 }
 
 
 /*
      * The private constructor
      */
-apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period ):
+apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period, bool randomized_interval ):
     gr::block( "apcma_tx",
                gr::io_signature::make( 0, 0, sizeof( input_type ) ),
                gr::io_signature::make( 1, 1, sizeof( output_type ) ) ) {
-    m_sf         = sf;
-    m_samp_rate  = samp_rate;
-    m_os_factor  = os_factor;
+    m_sf        = sf;
+    m_samp_rate = samp_rate;
+    m_os_factor = os_factor;
 
     m_code_def      = code_def;
     m_N_bits        = N_bits;
@@ -51,8 +51,13 @@ apcma_tx_impl::apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor
 
     transmission_state = FINISHED_SENDING;
     m_avg_interval     = frame_period;
-    m_message_cnt      = 0;
-    m_send_index       = 0;
+
+    m_randomized_interval = randomized_interval;
+    std::random_device seed_gen;    // 非決定的な乱数生成器を生成
+    m_mt64_rnd = std::mt19937_64( seed_gen() );
+
+    m_message_cnt = 0;
+    m_send_index  = 0;
 
     make_codeword_table( false );
     m_send_samples.resize( ( m_pulse_train_length + ( m_number_of_bins / m_subslot_width - 1 ) ) * m_samples_per_subslot );
@@ -171,7 +176,7 @@ void
 
 
     m_send_train = codeword_table[m_send_data];
-    std::fill(m_send_samples.begin(), m_send_samples.end(), gr_complex(0.0, 0.0));
+    std::fill( m_send_samples.begin(), m_send_samples.end(), gr_complex( 0.0, 0.0 ) );
     for ( int i = 0; i < m_send_train.size(); i++ ) {
         if ( m_send_train[i] ) {
             std::memcpy( &m_send_samples[0] + i * m_samples_per_subslot,
@@ -180,7 +185,16 @@ void
         }
     }
 
-    m_interval_samples = int( double(m_avg_interval) / 1000.0 * double(m_samp_rate) );    // TODO: WaitのRandom化
+    double interval_multiply_factor;
+    if ( m_randomized_interval ) {
+        // std::uniform_real_distribution<double> get_rand( 0.5, 1.5 ); // 一様分布
+        std::normal_distribution get_rand( 1.0, 1.0 );    // 正規分布 ( 平均, 標準偏差 )
+        interval_multiply_factor = get_rand( m_mt64_rnd );
+    } else {
+        interval_multiply_factor = 1.0;
+    }
+    
+    m_interval_samples = int( double( m_avg_interval ) / 1000.0 * double( m_samp_rate ) * interval_multiply_factor );
     m_samples_cnt      = 0;
     transmission_state = ON_SLEEPING;
 }

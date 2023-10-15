@@ -49,7 +49,7 @@ class operation_check(gr.top_block):
         ##################################################
         self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(os_factor, firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor), transition_bw), 0, samp_rate)
         self.blocks_throttle_0 = blocks.throttle(gr.sizeof_gr_complex*1, samp_rate,True)
-        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(samp_rate), os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000)
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(samp_rate), os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000, True)
         self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(sf, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
 
 

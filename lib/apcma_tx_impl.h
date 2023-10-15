@@ -70,8 +70,8 @@ class apcma_tx_impl: public apcma_tx {
 
     uint32_t           m_avg_interval;
     uint32_t           m_interval_samples;
-    std::mt19937       mt;                                        // メルセンヌ・ツイスタの32ビット版
-    std::random_device rnd;                                       // 非決定的な乱数生成器
+    std::mt19937_64    m_mt64_rnd;                                // メルセンヌ・ツイスタの32ビット版
+    bool               m_randomized_interval;
 
     std::vector<gr_complex> m_upchirp;                            ///< reference upchirp
 
@@ -92,7 +92,7 @@ class apcma_tx_impl: public apcma_tx {
 
 
   public:
-    apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period );
+    apcma_tx_impl( uint8_t sf, uint32_t samp_rate, uint32_t os_factor, uint8_t code_def, uint32_t N_bits, uint32_t subslot_width, uint32_t start_var, uint32_t end_var, uint32_t number_of_transmission, uint32_t frame_period, bool randomized_interval );
     ~apcma_tx_impl();
 
     // Where all the action really happens

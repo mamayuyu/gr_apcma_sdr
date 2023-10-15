@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(apcma_tx.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(93ac78e00ba843e92a0d3d444c49d304)                     */
+/* BINDTOOL_HEADER_FILE_HASH(2f707c4d1d073924d0070eeb8560665e)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -45,6 +45,7 @@ void
               py::arg( "end_var" ),
               py::arg( "number_of_transmission" ),
               py::arg( "frame_period" ),
+              py::arg( "randomized_interval" ),
               D( apcma_tx, make ) )
 
 
