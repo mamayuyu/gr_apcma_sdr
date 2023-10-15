@@ -182,7 +182,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1448, 348.0]
+    coordinate: [1472, 380.0]
     rotation: 0
     state: true
 - name: apcma_sdr_apcma_tx_0
@@ -229,16 +229,17 @@ blocks:
     coordinate: [952, 412.0]
     rotation: 0
     state: true
-- name: fir_filter_xxx_0
-  id: fir_filter_xxx
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
   parameters:
     affinity: ''
     alias: ''
+    center_freq: '0'
     comment: ''
     decim: os_factor
     maxoutbuf: '0'
     minoutbuf: '0'
-    samp_delay: '0'
+    samp_rate: samp_rate
     taps: firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor),
       transition_bw)
     type: ccc
@@ -246,14 +247,14 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1160, 396.0]
+    coordinate: [1184, 404.0]
     rotation: 0
-    state: enabled
+    state: true
 
 connections:
 - [apcma_sdr_apcma_tx_0, '0', blocks_throttle_0, '0']
-- [blocks_throttle_0, '0', fir_filter_xxx_0, '0']
-- [fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
+- [blocks_throttle_0, '0', freq_xlating_fir_filter_xxx_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', apcma_sdr_apcma_rx_0, '0']
 
 metadata:
   file_format: 1
