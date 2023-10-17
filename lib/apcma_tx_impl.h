@@ -43,10 +43,10 @@ std::ostream &
 }
 class apcma_tx_impl: public apcma_tx {
   private:
-    uint8_t  m_sf;                   ///< Transmission spreading factor
-    uint32_t m_samp_rate;            ///< Transmission sampling rate
-    uint32_t m_band_width;           ///< Transmission bandwidth
-    int      m_os_factor;            ///< oversampling factor based on sampling rate and bandwidth
+    uint8_t  m_sf;            ///< Transmission spreading factor
+    uint32_t m_samp_rate;     ///< Transmission sampling rate
+    uint32_t m_band_width;    ///< Transmission bandwidth
+    int      m_os_factor;     ///< oversampling factor based on sampling rate and bandwidth
 
     uint32_t m_number_of_bins;       ///< number of bin per one chirp signal
     uint32_t m_samples_per_pulse;    ///< samples per pulse
@@ -68,12 +68,12 @@ class apcma_tx_impl: public apcma_tx {
     uint32_t              m_send_index;
     uint64_t              m_number_of_transmission;
 
-    uint32_t           m_avg_interval;
-    uint32_t           m_interval_samples;
-    std::mt19937_64    m_mt64_rnd;                                // メルセンヌ・ツイスタの32ビット版
-    bool               m_randomized_interval;
+    uint32_t        m_avg_interval;
+    uint32_t        m_interval_samples;
+    std::mt19937_64 m_mt64_rnd;    // メルセンヌ・ツイスタの32ビット版
+    bool            m_randomized_interval;
 
-    std::vector<gr_complex> m_upchirp;                            ///< reference upchirp
+    std::vector<gr_complex> m_upchirp;    ///< reference upchirp
 
     uint32_t                             m_pulse_train_length;    ///< Pulse train length for high-throughput APCMA
     std::vector<boost::dynamic_bitset<>> codeword_table;          ///< Codeword table

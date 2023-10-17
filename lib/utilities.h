@@ -89,7 +89,6 @@ inline bool
 }
 
 
-
 inline float
     get_Mean( const std::vector<float>& arr ) {
     float sum = 0.0;
@@ -99,7 +98,7 @@ inline float
     return sum / arr.size();
 }
 
-inline float 
+inline float
     get_Var( const std::vector<float>& arr ) {
     float mean = get_Mean( arr );
     float sum  = 0.0;
@@ -113,8 +112,6 @@ inline float
     get_StandardDeviation( const std::vector<float>& arr ) {
     return sqrt( get_Var( arr ) );
 }
-
-
 
 
 }    // namespace apcma_sdr

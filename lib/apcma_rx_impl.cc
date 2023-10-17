@@ -27,12 +27,12 @@ apcma_rx_impl::apcma_rx_impl( int sf, int code_def, int N_bits, int subslot_widt
     gr::block( "apcma_rx",
                gr::io_signature::make( 1, 1, sizeof( input_type ) ),
                gr::io_signature::make( 0, 0, sizeof( output_type ) ) ) {
-    m_sf              = sf;
-    m_N_bits          = N_bits;
-    m_code_def        = code_def;
-    m_sliding_width   = sliding_width;
-    m_subslot_width   = subslot_width;
-    m_threshold       = threshold;
+    m_sf            = sf;
+    m_N_bits        = N_bits;
+    m_code_def      = code_def;
+    m_sliding_width = sliding_width;
+    m_subslot_width = subslot_width;
+    m_threshold     = threshold;
 
     if ( m_sliding_width > m_subslot_width ) {
         std::cerr << "Sliding width must be smaller than subslot width!" << std::endl;
@@ -42,7 +42,7 @@ apcma_rx_impl::apcma_rx_impl( int sf, int code_def, int N_bits, int subslot_widt
     subslot_cnt = 0;
     sliding_cnt = 0;
 
-    m_number_of_bins     = ( 1u << m_sf );
+    m_number_of_bins = ( 1u << m_sf );
     m_upchirp.resize( m_number_of_bins );
     m_downchirp.resize( m_number_of_bins );
 
@@ -54,27 +54,27 @@ apcma_rx_impl::apcma_rx_impl( int sf, int code_def, int N_bits, int subslot_widt
 
 
     switch ( m_code_def ) {
-        case 0:                // Andi-4pulse
+        case 0:    // Andi-4pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 1:                // PaDi-4pulse(1)
+        case 1:    // PaDi-4pulse(1)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 2:                // PaDi-4pulse(2)
+        case 2:    // PaDi-4pulse(2)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 5;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 3:                // PaDi-4pulse(3)
+        case 3:    // PaDi-4pulse(3)
             m_length_c = ( 1u << ( m_N_bits ) ) * 2 + 6;
             m_N_pulses = 4;    // パルスの数を定義
             break;
-        case 4:                // Andi-5pulse
+        case 4:    // Andi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 5;
             m_N_pulses = 5;    // パルスの数を定義
             break;
-        case 5:                // PaDi-5pulse
+        case 5:    // PaDi-5pulse
             m_length_c = ( 1u << ( m_N_bits ) ) * 3 + 6;
             m_N_pulses = 5;    // パルスの数を定義
         default:
@@ -224,27 +224,27 @@ int
     }
 
     //shift register
-        if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
-    #pragma omp parallel
-            {
-    #pragma omp for
-                for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
-    #pragma omp critical( crit_cout )
-                    {
-                        if ( codeword_table[i].is_subset_of( pulse_train ) ) {
-                            decoded_val.push_back( i );
-                        }
+    if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
+#pragma omp parallel
+        {
+#pragma omp for
+            for ( int i = 0; i < ( 1 << m_N_bits ); i++ ) {
+#pragma omp critical( crit_cout )
+                {
+                    if ( codeword_table[i].is_subset_of( pulse_train ) ) {
+                        decoded_val.push_back( i );
                     }
                 }
-    #pragma omp barrier
             }
+#pragma omp barrier
         }
-        pulse_train >>= 1;
+    }
+    pulse_train >>= 1;
 
-        // print decoded value
-        for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-            printf( "RX:\tdata -> %d\n", decoded_val[i] );
-        }
+    // print decoded value
+    for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
+        printf( "RX:\tdata -> %d\n", decoded_val[i] );
+    }
 
     subslot_cnt++;
     consume_each( m_number_of_bins );

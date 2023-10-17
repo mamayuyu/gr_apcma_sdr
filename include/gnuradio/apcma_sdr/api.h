@@ -14,9 +14,9 @@
 #include <gnuradio/attributes.h>
 
 #ifdef gnuradio_apcma_sdr_EXPORTS
-#define APCMA_SDR_API __GR_ATTR_EXPORT
+#    define APCMA_SDR_API __GR_ATTR_EXPORT
 #else
-#define APCMA_SDR_API __GR_ATTR_IMPORT
+#    define APCMA_SDR_API __GR_ATTR_IMPORT
 #endif
 
 #endif /* INCLUDED_APCMA_SDR_API_H */

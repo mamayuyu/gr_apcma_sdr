@@ -15,7 +15,7 @@
             "compilerPath": "/bin/cmake",
             "cppStandard": "c++20",
             "configurationProvider": "ms-vscode.cmake-tools",
-            "compilerArgs": ["-I ~/miniconda3/envs/gr310/include/"],
+            "compilerArgs": ["-I ~/miniconda3/envs/gr310-apcma/include/"],
             "cStandard": "c23"
         }
     ],

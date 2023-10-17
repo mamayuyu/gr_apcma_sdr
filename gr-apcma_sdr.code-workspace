@@ -80,9 +80,29 @@
 		"[python]": {
 			"editor.defaultFormatter": "ms-python.autopep8"
 		},
-		"python.formatting.provider": "none",
 		"cSpell.words": [
 			"fftw"
-		]
+		],
+		"cmake.buildEnvironment": {
+			"CONDA_PREFIX_1": "~/miniconda3",
+			"CONDA_PYTHON_EXE": "~miniconda3/bin/python",
+			"CONDA_PREFIX": "~/miniconda3/envs/gr310-apcma",
+			"CONDA_EXE": "~/miniconda3/bin/conda",
+			"PATH": "~/miniconda3/envs/gr310-apcma/bin:~/miniconda3/condabin"
+		},
+		"cmake.configureEnvironment": {
+			"CONDA_PREFIX_1": "~/miniconda3",
+			"CONDA_PYTHON_EXE": "~miniconda3/bin/python",
+			"CONDA_PREFIX": "~/miniconda3/envs/gr310-apcma",
+			"CONDA_EXE": "~/miniconda3/bin/conda",
+			"PATH": "~/miniconda3/envs/gr310-apcma/bin:~/miniconda3/condabin"
+		},
+		"cmake.environment": {
+			"CONDA_PREFIX_1": "~/miniconda3",
+			"CONDA_PYTHON_EXE": "~miniconda3/bin/python",
+			"CONDA_PREFIX": "~/miniconda3/envs/gr310-apcma",
+			"CONDA_EXE": "~/miniconda3/bin/conda",
+			"PATH": "~/miniconda3/envs/gr310-apcma/bin:~/miniconda3/condabin"
+		}
 	}
 }
