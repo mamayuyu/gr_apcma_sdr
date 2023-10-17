@@ -72,4 +72,6 @@
     "[python]": {
         "editor.defaultFormatter": "ms-python.autopep8"
     },
+    "C_Cpp.formatting": "clangFormat",
+    "C_Cpp.clang_format_path": "~/miniconda3/envs/gr310-apcma/bin/clang-format"
 }

@@ -43,7 +43,7 @@ std::ostream&
 
 class apcma_rx_impl: public apcma_rx {
   private:
-    uint8_t  m_sf;           ///< Spreading factor
+    uint8_t  m_sf;               ///< Spreading factor
     uint8_t  m_N_bits;           ///< payload length
     uint8_t  m_code_def;         ///< Code definition
     uint32_t m_subslot_width;    ///< Subslot width

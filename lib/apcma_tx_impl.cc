@@ -193,7 +193,7 @@ void
     } else {
         interval_multiply_factor = 1.0;
     }
-    
+
     m_interval_samples = int( double( m_avg_interval ) / 1000.0 * double( m_samp_rate ) * interval_multiply_factor );
     m_samples_cnt      = 0;
     transmission_state = ON_SLEEPING;
