@@ -128,12 +128,14 @@ void
                 codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                            = true;
                 codeword_table[i][m_pulse_train_length - 1 - m_number_of_bins / m_subslot_width * 2 - i] = true;
                 codeword_table[i][m_pulse_train_length - 1]                                              = true;
+                break;
             case 4:
                 codeword_table[i][0]                                                                     = true;
                 codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                            = true;
                 codeword_table[i][m_number_of_bins / m_subslot_width * 4 + i + v_mid_pulse[i] - 1]       = true;
                 codeword_table[i][m_pulse_train_length - 1 - m_number_of_bins / m_subslot_width * 2 - i] = true;
                 codeword_table[i][m_pulse_train_length - 1]                                              = true;
+                break;
         }
         if ( do_print )
             std::cout << i << " : " << codeword_table[i] << std::endl;
