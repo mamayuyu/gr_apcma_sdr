@@ -249,8 +249,8 @@ int
     }
 
     subslot_cnt++;
-    consume_each( m_number_of_bins );
-    return m_number_of_bins;
+    consume_each( m_subslot_width );
+    return m_subslot_width;
 }
 }    // namespace apcma_sdr
 } /* namespace gr */
