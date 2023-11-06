@@ -29,6 +29,14 @@
     "[python]": {
         "editor.defaultFormatter": "ms-python.black-formatter"
     },
+    "[cpp]": {
+        "editor.wordBasedSuggestions": false,
+        "editor.suggest.insertMode": "replace",
+        "editor.semanticHighlighting.enabled": true,
+        "editor.defaultFormatter": "ms-vscode.cpptools",
+        "editor.formatOnSave": true,
+        "editor.formatOnPaste": true,
+    },
     "C_Cpp.formatting": "clangFormat",
-    "C_Cpp.clang_format_path": "${userHome}/miniconda3/envs/gr310-apcma/bin/clang-format",
+    "C_Cpp.clang_format_path": "~/miniconda3/envs/gr310-apcma/bin/clang-format"
 }
