@@ -1,2 +1,5 @@
 build/
 examples/parameters.json
+*.code-workspace
+docs/doxygen/doxyxml/generated/__pycache__/*
+docs/doxygen/doxyxml/__pycache__/*
