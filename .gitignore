@@ -1,3 +1,9 @@
 build/
 examples/parameters.json
+<<<<<<< HEAD
 experiment/
+=======
+*.code-workspace
+docs/doxygen/doxyxml/generated/__pycache__/*
+docs/doxygen/doxyxml/__pycache__/*
+>>>>>>> b61d802c1c47953f056ab0c0712425e63857eab8

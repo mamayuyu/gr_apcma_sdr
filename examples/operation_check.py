@@ -23,7 +23,6 @@ from gnuradio import eng_notation
 
 
 class operation_check(gr.top_block):
-
     def __init__(self):
         gr.top_block.__init__(self, "Operation check", catch_exceptions=True)
 
@@ -37,7 +36,7 @@ class operation_check(gr.top_block):
         self.subslot_width = subslot_width = 128
         self.sliding_width = sliding_width = 128
         self.sf = sf = 7
-        self.os_factor = os_factor = int(samp_rate/band_width)
+        self.os_factor = os_factor = int(samp_rate / band_width)
         self.number_of_bits = number_of_bits = 8
         self.code_definition = code_definition = 4
         self.center_freq = center_freq = 920e6
@@ -45,49 +44,93 @@ class operation_check(gr.top_block):
         ##################################################
         # Blocks
         ##################################################
-        self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(os_factor, firdes.complex_band_pass(
-            1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor), transition_bw), 0, samp_rate)
+        self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(
+            os_factor,
+            firdes.complex_band_pass(
+                1,
+                samp_rate,
+                -samp_rate / (2 * os_factor),
+                samp_rate / (2 * os_factor),
+                transition_bw,
+            ),
+            0,
+            samp_rate,
+        )
         self.blocks_throttle_0 = blocks.throttle(
-            gr.sizeof_gr_complex*1, samp_rate, True)
-        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(
-            samp_rate), os_factor, code_definition, number_of_bits, subslot_width, 128, 128, 1000, 5000, True)
+            gr.sizeof_gr_complex * 1, samp_rate, True
+        )
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(
+            sf,
+            int(samp_rate),
+            os_factor,
+            code_definition,
+            number_of_bits,
+            subslot_width,
+            128,
+            128,
+            1000,
+            5000,
+            True,
+        )
         self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(
-            sf, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
+            sf,
+            code_definition,
+            number_of_bits,
+            subslot_width,
+            sliding_width,
+            threshold,
+            1,
+        )
 
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.apcma_sdr_apcma_tx_0, 0),
-                     (self.blocks_throttle_0, 0))
-        self.connect((self.blocks_throttle_0, 0),
-                     (self.freq_xlating_fir_filter_xxx_0, 0))
-        self.connect((self.freq_xlating_fir_filter_xxx_0, 0),
-                     (self.apcma_sdr_apcma_rx_0, 0))
+        self.connect((self.apcma_sdr_apcma_tx_0, 0), (self.blocks_throttle_0, 0))
+        self.connect(
+            (self.blocks_throttle_0, 0), (self.freq_xlating_fir_filter_xxx_0, 0)
+        )
+        self.connect(
+            (self.freq_xlating_fir_filter_xxx_0, 0), (self.apcma_sdr_apcma_rx_0, 0)
+        )
 
     def get_samp_rate(self):
         return self.samp_rate
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.set_os_factor(int(self.samp_rate/self.band_width))
+        self.set_os_factor(int(self.samp_rate / self.band_width))
         self.blocks_throttle_0.set_sample_rate(self.samp_rate)
-        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(
-            1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
+        self.freq_xlating_fir_filter_xxx_0.set_taps(
+            firdes.complex_band_pass(
+                1,
+                self.samp_rate,
+                -self.samp_rate / (2 * self.os_factor),
+                self.samp_rate / (2 * self.os_factor),
+                self.transition_bw,
+            )
+        )
 
     def get_band_width(self):
         return self.band_width
 
     def set_band_width(self, band_width):
         self.band_width = band_width
-        self.set_os_factor(int(self.samp_rate/self.band_width))
+        self.set_os_factor(int(self.samp_rate / self.band_width))
 
     def get_transition_bw(self):
         return self.transition_bw
 
     def set_transition_bw(self, transition_bw):
         self.transition_bw = transition_bw
-        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(
-            1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
+        self.freq_xlating_fir_filter_xxx_0.set_taps(
+            firdes.complex_band_pass(
+                1,
+                self.samp_rate,
+                -self.samp_rate / (2 * self.os_factor),
+                self.samp_rate / (2 * self.os_factor),
+                self.transition_bw,
+            )
+        )
 
     def get_threshold(self):
         return self.threshold
@@ -118,8 +161,15 @@ class operation_check(gr.top_block):
 
     def set_os_factor(self, os_factor):
         self.os_factor = os_factor
-        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(
-            1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
+        self.freq_xlating_fir_filter_xxx_0.set_taps(
+            firdes.complex_band_pass(
+                1,
+                self.samp_rate,
+                -self.samp_rate / (2 * self.os_factor),
+                self.samp_rate / (2 * self.os_factor),
+                self.transition_bw,
+            )
+        )
 
     def get_number_of_bits(self):
         return self.number_of_bits
@@ -157,12 +207,12 @@ def main(top_block_cls=operation_check, options=None):
     tb.start()
 
     try:
-        input('Press Enter to quit: ')
+        input("Press Enter to quit: ")
     except EOFError:
         pass
     tb.stop()
     tb.wait()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

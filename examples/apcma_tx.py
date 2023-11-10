@@ -22,10 +22,7 @@ from gnuradio import uhd
 import time
 
 
-
-
 class apcma_tx(gr.top_block):
-
     def __init__(self):
         gr.top_block.__init__(self, "Transmitter of APCMA", catch_exceptions=True)
 
@@ -44,11 +41,11 @@ class apcma_tx(gr.top_block):
         # Blocks
         ##################################################
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("addr=192.168.10.2", '')),
+            ",".join(("addr=192.168.10.2", "")),
             uhd.stream_args(
                 cpu_format="fc32",
-                args='',
-                channels=list(range(0,1)),
+                args="",
+                channels=list(range(0, 1)),
             ),
             "",
         )
@@ -59,14 +56,23 @@ class apcma_tx(gr.top_block):
         self.uhd_usrp_sink_0.set_antenna("TX/RX", 0)
         self.uhd_usrp_sink_0.set_bandwidth(band_width, 0)
         self.uhd_usrp_sink_0.set_gain(50, 0)
-        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(sf, int(samp_rate), (int(samp_rate/band_width)), code_definition, number_of_bits, subslot_width, 0, 32, 1000, 5000)
-
+        self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(
+            sf,
+            int(samp_rate),
+            (int(samp_rate / band_width)),
+            code_definition,
+            number_of_bits,
+            subslot_width,
+            0,
+            32,
+            1000,
+            5000,
+        )
 
         ##################################################
         # Connections
         ##################################################
         self.connect((self.apcma_sdr_apcma_tx_0, 0), (self.uhd_usrp_sink_0, 0))
-
 
     def get_subslot_width(self):
         return self.subslot_width
@@ -114,8 +120,6 @@ class apcma_tx(gr.top_block):
         self.uhd_usrp_sink_0.set_bandwidth(self.band_width, 0)
 
 
-
-
 def main(top_block_cls=apcma_tx, options=None):
     tb = top_block_cls()
 
@@ -131,12 +135,12 @@ def main(top_block_cls=apcma_tx, options=None):
     tb.start()
 
     try:
-        input('Press Enter to quit: ')
+        input("Press Enter to quit: ")
     except EOFError:
         pass
     tb.stop()
     tb.wait()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

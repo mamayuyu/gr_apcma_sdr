@@ -12,11 +12,14 @@
             ],
             "defines": [],
             "intelliSenseMode": "linux-gcc-x64",
-            "compilerPath": "/bin/cmake",
+            "compilerPath": "~/miniconda3/envs/gr310-apcma/bin/gcc",
             "cppStandard": "c++20",
             "configurationProvider": "ms-vscode.cmake-tools",
-            "compilerArgs": ["-I ~/miniconda3/envs/gr310-apcma/include/"],
-            "cStandard": "c23"
+            "compilerArgs": [
+                "-I ~/miniconda3/envs/gr310-apcma/include/"
+            ],
+            "cStandard": "c23",
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json"
         }
     ],
     "version": 4
