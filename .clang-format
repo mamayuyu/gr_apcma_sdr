@@ -23,6 +23,4 @@ AcrossComments: true
 AlignCompound: true
 AlignOperands: AlignAfterOperator
 SpacesInCStyleCastParentheses: false
-language: Cpp
-columnLimit: 140
-```
+Language: Cpp
