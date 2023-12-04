@@ -141,53 +141,39 @@ void apcma_rx_impl::make_codeword_table(bool do_print) {
 
 /**
  * @brief
- * 入力信号に対しdechirp->FFT->power取得->フィルター->ピーク検出を行う
- * @param samples 入力信号
- * @param ref_chirp ダウンチャープ
- * @return boost::dynamic_bitset<>  is_peak_bin ピークが立っているbinを示すbitset
+ * 現在ののsubslotにパルスの立ち上がりが存在するかを返す関数
+ * @param input 入力信号のポインタ
+ * @param virtual_freq_offset 周波数オフセットの参照渡し
+ * @return true subslot is on
+ * @return false subslot is off
  * @comment fftwライブラリの配列に(から)memcpyでコピーするようにしたが(20231203)、
  * これはfftw_complex*とstd::vector<gr_complex>のメモリの配置が同じであると仮定しているため、
  * 潜在的にバグを含んでいるかもしれない。現時点で不整合などは起きていないが、FFTの結果がおかしく
  * なったりしたらこの部分を疑うこと。
  */
-boost::dynamic_bitset<>
-apcma_rx_impl::get_freq_power_peak(const gr_complex *samples,
-                                   const gr_complex *ref_chirp) {
-    // Multiply with ideal downchirp
-    volk_32fc_x2_multiply_32fc(&dechirped[0], samples, ref_chirp, m_number_of_bins);
-
-    // FFT using FFTW3 library
-    memcpy(fftw_in, &dechirped[0], sizeof(fftwf_complex) * m_number_of_bins);
-    fftwf_execute(fftw_p);
-
-    // Magnitudeを計算
-    memcpy(&fftw_out_vector[0], fftw_out, sizeof(fftwf_complex) * m_number_of_bins);
-    volk_32fc_magnitude_squared_32f(&fft_mag[0], &fftw_out_vector[0], m_number_of_bins);
-
-    // ピークを検出
-    boost::dynamic_bitset<> is_peak_bin(m_number_of_bins, false);
-    for ( uint32_t i = 0; i < m_number_of_bins; i++ ) {
-        bool is_above_threshold = (fft_mag[i] > m_threshold); // threholdを超えているか判断
-        if ( is_above_threshold ) {
-            is_peak_bin[i] = true;
-        }
-    }
-    return is_peak_bin;
-}
-
-/**
- * @brief
- * 該当のsubslotにパルスの立ち上がりが存在するかを返す関数
- * @param input 入力信号のポインタ
- * @param virtual_freq_offset 周波数オフセットの参照渡し
- * @return true subslot is on
- * @return false subslot is off
- */
 bool apcma_rx_impl::pulse_detection(const gr_complex *input, std::vector<int> &virtual_freq_offset) {
     bool has_detected_pulse = false;
     for ( uint32_t sliding_cnt = 0; sliding_cnt < m_subslot_width; sliding_cnt += m_sliding_width ) {
-        // ピークが表れる周波数binを取得
-        auto is_peak_bin = get_freq_power_peak(&input[sliding_cnt], &m_downchirp[0]);
+        // Multiply with ideal downchirp
+        volk_32fc_x2_multiply_32fc(&dechirped[0], &input[sliding_cnt], &m_downchirp[0], m_number_of_bins);
+
+        // FFT using FFTW3 library
+        memcpy(fftw_in, &dechirped[0], sizeof(fftwf_complex) * m_number_of_bins);
+        fftwf_execute(fftw_p);
+
+        // Magnitudeを計算
+        memcpy(&fftw_out_vector[0], fftw_out, sizeof(fftwf_complex) * m_number_of_bins);
+        volk_32fc_magnitude_squared_32f(&fft_mag[0], &fftw_out_vector[0], m_number_of_bins);
+
+        // ピークを検出
+        boost::dynamic_bitset<> is_peak_bin(m_number_of_bins, false);
+        for ( uint32_t i = 0; i < m_number_of_bins; i++ ) {
+            bool is_above_threshold = (fft_mag[i] > m_threshold); // threholdを超えているか判断
+            if ( is_above_threshold ) {
+                is_peak_bin[i] = true;
+            }
+        }
+
         // subslotに対応した周波数binのいずれかがtrueか否か
         for ( uint32_t i = 0; i < m_sliding_width; i++ ) {
             uint32_t index = (m_number_of_bins - (m_sliding_width - 1) + i) % m_number_of_bins;
@@ -236,7 +222,7 @@ int apcma_rx_impl::general_work(int                        noutput_items,
 
     // print decoded value
     for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-        printf("RX:\tdata -> %d\n", decoded_val[i]);
+        // printf("RX:\tdata -> %d\n", decoded_val[i]);
     }
 
     subslot_cnt++;
