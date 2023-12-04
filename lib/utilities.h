@@ -12,7 +12,6 @@
 #include <sys/syscall.h>
 #include <volk/volk.h>
 
-
 namespace gr {
 namespace apcma_sdr {
 
@@ -29,16 +28,16 @@ namespace apcma_sdr {
  *          The oversampling factor used to generate the upchirp
  */
 inline void
-    build_upchirp( gr_complex* chirp, uint32_t id, uint8_t sf, uint8_t os_factor = 1 ) {
-    double N      = ( 1 << sf );
+build_upchirp(gr_complex *chirp, uint32_t id, uint8_t sf, uint8_t os_factor = 1) {
+    double N      = (1 << sf);
     int    n_fold = N * os_factor - id * os_factor;
     for ( int n = 0; n < N * os_factor; n++ ) {
         if ( n < n_fold )
             chirp[n] =
-                gr_complex( 1.0, 0.0 ) * gr_expj( 2.0 * M_PI * ( n * n / ( 2 * N ) / pow( os_factor, 2 ) + ( id / N - 0.5 ) * n / os_factor ) );
+                gr_complex(1.0, 0.0) * gr_expj(2.0 * M_PI * (n * n / (2 * N) / pow(os_factor, 2) + (id / N - 0.5) * n / os_factor));
         else
             chirp[n] =
-                gr_complex( 1.0, 0.0 ) * gr_expj( 2.0 * M_PI * ( n * n / ( 2 * N ) / pow( os_factor, 2 ) + ( id / N - 1.5 ) * n / os_factor ) );
+                gr_complex(1.0, 0.0) * gr_expj(2.0 * M_PI * (n * n / (2 * N) / pow(os_factor, 2) + (id / N - 1.5) * n / os_factor));
     }
 }
 
@@ -53,13 +52,13 @@ inline void
  *          The spreading factor to use
  */
 inline void
-    build_ref_chirps( gr_complex* upchirp,
-                      gr_complex* downchirp,
-                      uint8_t     sf,
-                      uint8_t     os_factor = 1 ) {
-    double N = ( 1 << sf );
-    build_upchirp( upchirp, 0, sf, os_factor );
-    volk_32fc_conjugate_32fc( &downchirp[0], &upchirp[0], N * os_factor );
+build_ref_chirps(gr_complex *upchirp,
+                 gr_complex *downchirp,
+                 uint8_t     sf,
+                 uint8_t     os_factor = 1) {
+    double N = (1 << sf);
+    build_upchirp(upchirp, 0, sf, os_factor);
+    volk_32fc_conjugate_32fc(&downchirp[0], &upchirp[0], N * os_factor);
 
     // for(uint n = 0; n < N ;n++){
     //     //the scaling factor of 0.9 is here to avoid to saturate the USRP_SINK
@@ -69,7 +68,7 @@ inline void
 }
 
 inline bool
-    any_of_bool_array( bool* bool_array, int length_of_array ) {
+any_of_bool_array(bool *bool_array, int length_of_array) {
     for ( int i = 0; i < length_of_array; i++ ) {
         if ( bool_array[i] ) {
             return true;
@@ -79,8 +78,8 @@ inline bool
 }
 
 inline bool
-    d_bitset_any_of( boost::dynamic_bitset<>& input_bitset ) {
-    for ( int i = 0; i < input_bitset.size(); i++ ) {
+d_bitset_any_of(boost::dynamic_bitset<> &input_bitset) {
+    for ( size_t i = 0; i < input_bitset.size(); i++ ) {
         if ( input_bitset[i] ) {
             return true;
         }
@@ -88,32 +87,30 @@ inline bool
     return false;
 }
 
-
 inline float
-    get_Mean( const std::vector<float>& arr ) {
+get_Mean(const std::vector<float> &arr) {
     float sum = 0.0;
-    for ( int i = 0; i < arr.size(); i++ ) {
+    for ( long unsigned int i = 0; i < arr.size(); i++ ) {
         sum += arr[i];
     }
     return sum / arr.size();
 }
 
 inline float
-    get_Var( const std::vector<float>& arr ) {
-    float mean = get_Mean( arr );
+get_Var(const std::vector<float> &arr) {
+    float mean = get_Mean(arr);
     float sum  = 0.0;
-    for ( int i = 0; i < arr.size(); i++ ) {
-        sum += pow( arr[i] - mean, 2 );
+    for ( long unsigned int i = 0; i < arr.size(); i++ ) {
+        sum += pow(arr[i] - mean, 2);
     }
     return sum / arr.size();
 }
 
 inline float
-    get_StandardDeviation( const std::vector<float>& arr ) {
-    return sqrt( get_Var( arr ) );
+get_StandardDeviation(const std::vector<float> &arr) {
+    return sqrt(get_Var(arr));
 }
 
-
-}    // namespace apcma_sdr
-}    // namespace gr
+} // namespace apcma_sdr
+} // namespace gr
 #endif /* INCLUDED_UTILITIES_H */

@@ -1,8 +1,9 @@
 # APCMA modulation/demodulation block for GNU Radio and USRP
 
-
 ## how to build
+
 OS : ubutnu22.04
+
 ```shell
 git clone https://github.com/Atsushi0803/gr-apcma_sdr.git
 cd ./gr-apcma_sdr

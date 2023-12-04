@@ -43,6 +43,7 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
     m_number_of_bins = (1u << m_sf);
     m_upchirp.resize(m_number_of_bins);
     m_downchirp.resize(m_number_of_bins);
+    dechirped.resize(m_number_of_bins);
     fftw_out_vector.resize(m_number_of_bins);
     fft_mag.resize(m_number_of_bins);
 
@@ -152,7 +153,6 @@ void apcma_rx_impl::make_codeword_table(bool do_print) {
 boost::dynamic_bitset<>
 apcma_rx_impl::get_freq_power_peak(const gr_complex *samples,
                                    const gr_complex *ref_chirp) {
-    std::vector<gr_complex> dechirped(m_number_of_bins);
     // Multiply with ideal downchirp
     volk_32fc_x2_multiply_32fc(&dechirped[0], samples, ref_chirp, m_number_of_bins);
 
@@ -166,7 +166,7 @@ apcma_rx_impl::get_freq_power_peak(const gr_complex *samples,
 
     // ピークを検出
     boost::dynamic_bitset<> is_peak_bin(m_number_of_bins, false);
-    for ( int i = 0; i < m_number_of_bins; i++ ) {
+    for ( uint32_t i = 0; i < m_number_of_bins; i++ ) {
         bool is_above_threshold = (fft_mag[i] > m_threshold); // threholdを超えているか判断
         if ( is_above_threshold ) {
             is_peak_bin[i] = true;

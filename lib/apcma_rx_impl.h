@@ -66,6 +66,7 @@ class apcma_rx_impl : public apcma_rx {
     fftwf_complex                   *fftw_in;
     fftwf_complex                   *fftw_out;
     fftwf_plan                       fftw_p;
+    std::vector<gr_complex>          dechirped;
     std::vector<std::complex<float>> fftw_out_vector;
     std::vector<float>               fft_mag;
 
