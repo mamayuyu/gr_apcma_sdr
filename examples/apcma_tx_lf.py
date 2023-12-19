@@ -7,7 +7,7 @@
 # GNU Radio Python Flow Graph
 # Title: Transmitter of APCMA
 # Author: Atsushi Nakamura
-# GNU Radio version: 3.10.3.0
+# GNU Radio version: 3.10.8.0
 
 from gnuradio import apcma_sdr
 from gnuradio import gr
@@ -29,17 +29,18 @@ class apcma_tx_lf(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.subslot_width = subslot_width = 128
+        self.samp_rate = samp_rate = 400e3
+        self.band_width = band_width = 50
+        self.center_freq = center_freq = 10e3
         self.sf = sf = 7
-        self.samp_rate = samp_rate = 250000
-        self.number_of_bits = number_of_bits = 8
+        self.subslot_width = subslot_width = 1 << sf
+        self.number_of_bits = number_of_bits = 4
         self.code_definition = code_definition = 4
-        self.center_freq = center_freq = 100e3
-        self.band_width = band_width = 10e3
 
         ##################################################
         # Blocks
         ##################################################
+
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
             ",".join(("addr=192.168.10.2", "")),
             uhd.stream_args(
@@ -55,7 +56,7 @@ class apcma_tx_lf(gr.top_block):
         self.uhd_usrp_sink_0.set_center_freq(center_freq, 0)
         self.uhd_usrp_sink_0.set_antenna("TX/RX", 0)
         self.uhd_usrp_sink_0.set_bandwidth(band_width, 0)
-        self.uhd_usrp_sink_0.set_gain(50, 0)
+        self.uhd_usrp_sink_0.set_gain(80, 0)
         self.apcma_sdr_apcma_tx_0 = apcma_sdr.apcma_tx(
             sf,
             int(samp_rate),
@@ -63,10 +64,11 @@ class apcma_tx_lf(gr.top_block):
             code_definition,
             number_of_bits,
             subslot_width,
-            64,
-            96,
+            1,
+            15,
             1000,
             5000,
+            False,
         )
 
         ##################################################
@@ -134,11 +136,11 @@ def main(top_block_cls=apcma_tx_lf, options=None):
 
     tb.start()
 
-    try:
-        input("Press Enter to quit: ")
-    except EOFError:
-        pass
-    tb.stop()
+    # try:
+    #     input("Press Enter to quit: ")
+    # except EOFError:
+    #     pass
+    # tb.stop()
     tb.wait()
 
 

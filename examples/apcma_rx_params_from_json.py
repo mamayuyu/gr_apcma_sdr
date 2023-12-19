@@ -24,37 +24,35 @@ import json
 
 
 class apcma_rx(gr.top_block):
-
     def __init__(self):
-        gr.top_block.__init__(
-            self, "APCMA receiving program", catch_exceptions=True)
+        gr.top_block.__init__(self, "APCMA receiving program", catch_exceptions=True)
 
         # Load parameters from parameters.json
         filepath_of_parameters = "/home/haselab/gr-apcma_sdr/examples/parameters.json"
-        with open(filepath_of_parameters, mode='rt', encoding='utf-8') as f:
+        with open(filepath_of_parameters, mode="rt", encoding="utf-8") as f:
             parameters = json.load(f)
 
         ##################################################
         # Variables
         ##################################################
-        self.threshold = threshold = parameters['threshold']
-        self.subslot_width = subslot_width = parameters['subslot_width']
-        self.sliding_width = sliding_width = parameters['sliding_width']
-        self.sf = sf = parameters['sf']
-        self.samp_rate = samp_rate = parameters['samp_rate']
-        self.os_factor = os_factor = parameters['os_factor']
-        self.number_of_bits = number_of_bits = parameters['number_of_bits']
-        self.code_definition = code_definition = parameters['code_def']
-        self.extremum_weight = extremum_weight = parameters['weight_extremum']
+        self.threshold = threshold = parameters["threshold"]
+        self.subslot_width = subslot_width = parameters["subslot_width"]
+        self.sliding_width = sliding_width = parameters["sliding_width"]
+        self.sf = sf = parameters["sf"]
+        self.samp_rate = samp_rate = parameters["samp_rate"]
+        self.os_factor = os_factor = parameters["os_factor"]
+        self.number_of_bits = number_of_bits = parameters["number_of_bits"]
+        self.code_definition = code_definition = parameters["code_def"]
+        self.extremum_weight = extremum_weight = parameters["weight_extremum"]
 
         ##################################################
         # Blocks
         ##################################################
         self.uhd_usrp_source_0 = uhd.usrp_source(
-            ",".join(("", '')),
+            ",".join(("", "")),
             uhd.stream_args(
                 cpu_format="fc32",
-                args='',
+                args="",
                 channels=list(range(0, 1)),
             ),
         )
@@ -65,15 +63,23 @@ class apcma_rx(gr.top_block):
         self.uhd_usrp_source_0.set_antenna("RX2", 0)
         self.uhd_usrp_source_0.set_bandwidth((samp_rate / os_factor), 0)
         self.uhd_usrp_source_0.set_gain(50, 0)
-        self.uhd_usrp_source_0.set_min_output_buffer((2**(sf+2))*os_factor)
+        self.uhd_usrp_source_0.set_min_output_buffer((2 ** (sf + 2)) * os_factor)
         self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(
-            sf, samp_rate, os_factor, code_definition, number_of_bits, subslot_width, sliding_width, threshold, extremum_weight)
+            sf,
+            samp_rate,
+            os_factor,
+            code_definition,
+            number_of_bits,
+            subslot_width,
+            sliding_width,
+            threshold,
+            extremum_weight,
+        )
 
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.uhd_usrp_source_0, 0),
-                     (self.apcma_sdr_apcma_rx_0, 0))
+        self.connect((self.uhd_usrp_source_0, 0), (self.apcma_sdr_apcma_rx_0, 0))
 
     def get_threshold(self):
         return self.threshold
@@ -105,16 +111,14 @@ class apcma_rx(gr.top_block):
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
         self.uhd_usrp_source_0.set_samp_rate(self.samp_rate)
-        self.uhd_usrp_source_0.set_bandwidth(
-            (self.samp_rate / self.os_factor), 0)
+        self.uhd_usrp_source_0.set_bandwidth((self.samp_rate / self.os_factor), 0)
 
     def get_os_factor(self):
         return self.os_factor
 
     def set_os_factor(self, os_factor):
         self.os_factor = os_factor
-        self.uhd_usrp_source_0.set_bandwidth(
-            (self.samp_rate / self.os_factor), 0)
+        self.uhd_usrp_source_0.set_bandwidth((self.samp_rate / self.os_factor), 0)
 
     def get_number_of_bits(self):
         return self.number_of_bits
@@ -144,12 +148,12 @@ def main(top_block_cls=apcma_rx, options=None):
     tb.start()
 
     try:
-        input('')
+        input("")
     except EOFError:
         pass
     tb.stop()
     tb.wait()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
