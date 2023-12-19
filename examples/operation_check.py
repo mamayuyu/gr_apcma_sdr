@@ -32,7 +32,7 @@ class operation_check(gr.top_block):
         self.samp_rate = samp_rate = 1e6
         self.band_width = band_width = 250e3
         self.transition_bw = transition_bw = 2000
-        self.threshold = threshold = 0.1
+        self.threshold = threshold = 10
         self.subslot_width = subslot_width = 128
         self.sliding_width = sliding_width = 128
         self.sf = sf = 7
@@ -79,7 +79,7 @@ class operation_check(gr.top_block):
             subslot_width,
             sliding_width,
             threshold,
-            1,
+            3,
         )
 
         ##################################################

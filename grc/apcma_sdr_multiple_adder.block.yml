@@ -1,0 +1,21 @@
+id: apcma_sdr_multiple_adder
+label: multiple adder
+category: '[Apcma_sdr]'
+templates:
+  imports: from gnuradio import apcma_sdr
+  make: apcma_sdr.multiple_adder(${input_num})
+parameters:
+- id: input_num
+  label: Input_num
+  default: '2'
+  dtype: int
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  multiplicity: ${ input_num }
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+file_format: 1

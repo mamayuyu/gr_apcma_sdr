@@ -12,7 +12,8 @@
 include(GrPlatform) #define LIB_SUFFIX
 list(APPEND apcma_sdr_sources
     apcma_rx_impl.cc
-    apcma_tx_impl.cc )
+    apcma_tx_impl.cc
+    multiple_adder_impl.cc )
 
 set(apcma_sdr_sources "${apcma_sdr_sources}" PARENT_SCOPE)
 if(NOT apcma_sdr_sources)

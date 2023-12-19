@@ -7,7 +7,7 @@
 # GNU Radio Python Flow Graph
 # Title: APCMA receiving program
 # Author: Atsushi Nakamura
-# GNU Radio version: 3.10.3.0
+# GNU Radio version: 3.10.8.0
 
 from gnuradio import apcma_sdr
 from gnuradio import filter
@@ -30,21 +30,22 @@ class apcma_rx_lf(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.samp_rate = samp_rate = 1e6
-        self.band_width = band_width = 10e3
+        self.samp_rate = samp_rate = 400e3
+        self.band_width = band_width = 50
+        self.center_freq = center_freq = 10e3
         self.transition_bw = transition_bw = 2000
-        self.threshold = threshold = 0.1
-        self.subslot_width = subslot_width = 128
-        self.sliding_width = sliding_width = 128
+        self.threshold = threshold = 0.000001
         self.sf = sf = 7
+        self.subslot_width = subslot_width = 1 << sf
+        self.sliding_width = sliding_width = int((1 << sf))
         self.os_factor = os_factor = int(samp_rate / band_width)
-        self.number_of_bits = number_of_bits = 8
+        self.number_of_bits = number_of_bits = 4
         self.code_definition = code_definition = 4
-        self.center_freq = center_freq = 100e3
 
         ##################################################
         # Blocks
         ##################################################
+
         self.uhd_usrp_source_0 = uhd.usrp_source(
             ",".join(("addr=192.168.10.3", "")),
             uhd.stream_args(
@@ -59,7 +60,7 @@ class apcma_rx_lf(gr.top_block):
         self.uhd_usrp_source_0.set_center_freq(int(center_freq), 0)
         self.uhd_usrp_source_0.set_antenna("RX2", 0)
         self.uhd_usrp_source_0.set_bandwidth(int(band_width), 0)
-        self.uhd_usrp_source_0.set_gain(50, 0)
+        self.uhd_usrp_source_0.set_gain(80, 0)
         self.uhd_usrp_source_0.set_min_output_buffer((2 ** (sf + 2)))
         self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(
             os_factor,
@@ -80,7 +81,7 @@ class apcma_rx_lf(gr.top_block):
             subslot_width,
             sliding_width,
             threshold,
-            1,
+            10,
         )
 
         ##################################################
@@ -206,11 +207,11 @@ def main(top_block_cls=apcma_rx_lf, options=None):
 
     tb.start()
 
-    try:
-        input("Press Enter to quit: ")
-    except EOFError:
-        pass
-    tb.stop()
+    # try:
+    #     input("Press Enter to quit: ")
+    # except EOFError:
+    #     pass
+    # tb.stop()
     tb.wait()
 
 

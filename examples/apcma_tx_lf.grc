@@ -85,7 +85,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '250000'
+    value: 1e6
   states:
     bus_sink: false
     bus_source: false
@@ -131,6 +131,7 @@ blocks:
     minoutbuf: '0'
     number_of_transmission: '1000'
     os_factor: int(samp_rate/band_width)
+    randomized_interval: 'False'
     samp_rate: int(samp_rate)
     sf: sf
     start_var: '64'
@@ -425,4 +426,4 @@ connections:
 
 metadata:
   file_format: 1
-  grc_version: 3.10.3.0
+  grc_version: 3.10.8.0

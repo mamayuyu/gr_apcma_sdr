@@ -11,16 +11,12 @@ SpaceAfterTemplateKeyword: true
 SpaceBeforeAssignmentOperators: true
 SpaceBeforeCaseColon: false
 SpaceBeforeCpp11BracedList: true
-ControlStatements: true
 SpaceBeforeSquareBrackets: false
 SpaceInEmptyBlock: false
 SpaceInEmptyParentheses: false
 SpacesInAngles: Never
 SpacesInConditionalStatement: true
 Standard: Auto
-AcrossEmptyLines: false
-AcrossComments: true
-AlignCompound: true
 AlignOperands: AlignAfterOperator
 SpacesInCStyleCastParentheses: false
 Language: Cpp

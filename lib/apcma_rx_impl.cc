@@ -25,12 +25,13 @@ apcma_rx::make(int sf, int code_def, int N_bits, int subslot_width, int sliding_
 apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width, int sliding_width, float threshold, int extremum_weight) : gr::block("apcma_rx",
                                                                                                                                                        gr::io_signature::make(1, 1, sizeof(input_type)),
                                                                                                                                                        gr::io_signature::make(0, 0, sizeof(output_type))) {
-    m_sf            = sf;
-    m_N_bits        = N_bits;
-    m_code_def      = code_def;
-    m_sliding_width = sliding_width;
-    m_subslot_width = subslot_width;
-    m_threshold     = threshold;
+    m_sf              = sf;
+    m_N_bits          = N_bits;
+    m_code_def        = code_def;
+    m_sliding_width   = sliding_width;
+    m_subslot_width   = subslot_width;
+    m_threshold       = threshold;
+    m_extremum_weight = extremum_weight;
 
     if ( m_sliding_width > m_subslot_width ) {
         std::cerr << "Sliding width must be smaller than subslot width!" << std::endl;
@@ -50,7 +51,7 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
     fftw_in  = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
     fftw_out = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
     fftw_p   = fftwf_plan_dft_1d(
-        m_number_of_bins, fftw_in, fftw_out, FFTW_BACKWARD, FFTW_ESTIMATE);
+          m_number_of_bins, fftw_in, fftw_out, FFTW_BACKWARD, FFTW_ESTIMATE);
     build_ref_chirps(&m_upchirp[0], &m_downchirp[0], m_sf);
 
     switch ( m_code_def ) {
@@ -165,11 +166,32 @@ bool apcma_rx_impl::pulse_detection(const gr_complex *input, std::vector<int> &v
         memcpy(&fftw_out_vector[0], fftw_out, sizeof(fftwf_complex) * m_number_of_bins);
         volk_32fc_magnitude_squared_32f(&fft_mag[0], &fftw_out_vector[0], m_number_of_bins);
 
+        // fft_magの平均を導出
+        // double fft_mag_mean = std::accumulate(fft_mag.begin(), fft_mag.end(), 0.0) / (double)m_number_of_bins;
+        // printf("%3.10f\n", fft_mag_mean);
+
         // ピークを検出
         boost::dynamic_bitset<> is_peak_bin(m_number_of_bins, false);
         for ( uint32_t i = 0; i < m_number_of_bins; i++ ) {
             bool is_above_threshold = (fft_mag[i] > m_threshold); // threholdを超えているか判断
-            if ( is_above_threshold ) {
+
+            float current_value = fft_mag[i];
+            bool  is_extremum   = true;
+            // 隣接する要素をチェック
+            for ( int32_t j = -m_extremum_weight; j <= m_extremum_weight; ++j ) {
+                if ( i + j < 0 || i + j >= m_number_of_bins )
+                    continue; // 範囲外のインデックスを無視
+                if ( j == 0 )
+                    continue; // 自分自身を無視
+
+                // 隣接する要素が現在の要素より大きい場合、極値ではない
+                if ( fft_mag[i + j] > current_value ) {
+                    is_extremum = false;
+                    break;
+                }
+            }
+
+            if ( is_above_threshold && is_extremum ) {
                 is_peak_bin[i] = true;
             }
         }
@@ -199,7 +221,11 @@ int apcma_rx_impl::general_work(int                        noutput_items,
     bool             is_subslot_on = pulse_detection(&in[0], virtual_freq_offset);
     if ( is_subslot_on ) {
         pulse_train.set(m_pulse_train_length - 1);
-        // std::cout << subslot_cnt << std::endl;
+        printf("%d ", subslot_cnt);
+        for ( int freq_offset : virtual_freq_offset ) {
+            printf("%d ", freq_offset);
+        }
+        printf("\n");
     }
 
     // shift register
@@ -222,7 +248,7 @@ int apcma_rx_impl::general_work(int                        noutput_items,
 
     // print decoded value
     for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-        // printf("RX:\tdata -> %d\n", decoded_val[i]);
+        printf("RX:\tdata -> %d\n", decoded_val[i]);
     }
 
     subslot_cnt++;
