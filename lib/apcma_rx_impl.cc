@@ -51,7 +51,7 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
     fftw_in  = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
     fftw_out = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
     fftw_p   = fftwf_plan_dft_1d(
-        m_number_of_bins, fftw_in, fftw_out, FFTW_BACKWARD, FFTW_ESTIMATE);
+          m_number_of_bins, fftw_in, fftw_out, FFTW_BACKWARD, FFTW_ESTIMATE);
     build_ref_chirps(&m_upchirp[0], &m_downchirp[0], m_sf);
 
     switch ( m_code_def ) {

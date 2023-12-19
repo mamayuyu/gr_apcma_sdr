@@ -12,5 +12,6 @@
 install(FILES
     api.h
     apcma_rx.h
-    apcma_tx.h DESTINATION include/gnuradio/apcma_sdr
+    apcma_tx.h
+    multiple_adder.h DESTINATION include/gnuradio/apcma_sdr
 )
