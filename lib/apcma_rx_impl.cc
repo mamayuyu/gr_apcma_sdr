@@ -47,6 +47,7 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
     dechirped.resize(m_number_of_bins);
     fftw_out_vector.resize(m_number_of_bins);
     fft_mag.resize(m_number_of_bins);
+    fft_phase.resize(m_number_of_bins);
 
     fftw_in  = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
     fftw_out = (fftwf_complex *)fftwf_malloc(sizeof(fftwf_complex) * m_number_of_bins);
@@ -54,6 +55,28 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
           m_number_of_bins, fftw_in, fftw_out, FFTW_BACKWARD, FFTW_ESTIMATE);
     build_ref_chirps(&m_upchirp[0], &m_downchirp[0], m_sf);
 
+    make_codeword_table(false);
+}
+
+/*
+ * Our virtual destructor.
+ */
+apcma_rx_impl::~apcma_rx_impl() {
+    fftwf_free(fftw_in);
+    fftwf_free(fftw_out);
+    fftwf_destroy_plan(fftw_p);
+}
+
+void apcma_rx_impl::forecast(int noutput_items, gr_vector_int &ninput_items_required) {
+    ninput_items_required[0] = 1 << (m_sf + 1);
+}
+
+/**
+ * @brief APCMAのコードワードを作る
+ *
+ * @param do_print 標準出力にコードワードの一覧を表示させるか
+ */
+void apcma_rx_impl::make_codeword_table(bool do_print) {
     switch ( m_code_def ) {
     case 0: // Andi-4pulse
         m_length_c = (1u << (m_N_bits)) * 2 + 5;
@@ -79,38 +102,16 @@ apcma_rx_impl::apcma_rx_impl(int sf, int code_def, int N_bits, int subslot_width
         m_length_c = (1u << (m_N_bits)) * 3 + 6;
         m_N_pulses = 5; // パルスの数を定義
     default:
-        std::cerr << "Error occured. Code definition doesn't match any of them."
-                  << std::endl;
+        std::cerr << "Error occured. Code definition doesn't match any of them." << std::endl;
         break;
     }
 
-    make_codeword_table(false);
-}
-
-/*
- * Our virtual destructor.
- */
-apcma_rx_impl::~apcma_rx_impl() {
-    fftwf_free(fftw_in);
-    fftwf_free(fftw_out);
-    fftwf_destroy_plan(fftw_p);
-}
-
-void apcma_rx_impl::forecast(int noutput_items, gr_vector_int &ninput_items_required) {
-    ninput_items_required[0] = 1 << (m_sf + 1);
-}
-
-/**
- * @brief APCMAのコードワードを作る
- *
- * @param do_print 標準出力にコードワードの一覧を表示させるか
- */
-void apcma_rx_impl::make_codeword_table(bool do_print) {
     /*
     この式の意味 :   第1項 -> 最終パルス以外のguard slotを含めた部分
                     第2項 -> guard slot以外のパルス間隔
                     第3項 -> 最終パルス
     */
+
     m_pulse_train_length = m_number_of_bins / m_subslot_width * (2 * (m_N_pulses - 1)) + (m_length_c - (m_N_pulses * 2 - 1)) + 1;
     pulse_train.resize(m_pulse_train_length, false);
 
@@ -121,13 +122,13 @@ void apcma_rx_impl::make_codeword_table(bool do_print) {
     }
     for ( int i = 0; i < std::pow(2, m_N_bits); i++ ) {
         switch ( m_code_def ) {
-        case 0:
+        case 0: // 4P-AnDi
             codeword_table[i][0]                                                                     = true;
             codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                            = true;
             codeword_table[i][m_pulse_train_length - 1 - m_number_of_bins / m_subslot_width * 2 - i] = true;
             codeword_table[i][m_pulse_train_length - 1]                                              = true;
             break;
-        case 4:
+        case 4: // 5P-AnDI
             codeword_table[i][0]                                                                     = true;
             codeword_table[i][m_number_of_bins / m_subslot_width * 2 + i]                            = true;
             codeword_table[i][m_number_of_bins / m_subslot_width * 4 + i + v_mid_pulse[i] - 1]       = true;
@@ -135,8 +136,15 @@ void apcma_rx_impl::make_codeword_table(bool do_print) {
             codeword_table[i][m_pulse_train_length - 1]                                              = true;
             break;
         }
+
+        // outputFile << codeword_table[i] << std::endl;
         if ( do_print )
             std::cout << i << " : " << codeword_table[i] << std::endl;
+        // std::cout << "m_pulse_train_length" << m_pulse_train_length << std::endl;
+        // std::cout << "m_number_of_bins / m_subslot_width" << m_number_of_bins / m_subslot_width << std::endl;
+        // std::cout << "m_N_bits" << m_N_bits << std::endl;
+        // std::cout << "m_code_def" << m_code_def << std::endl;
+        // std::cout << "m_length_c" << m_length_c << std::endl;
     }
 }
 
@@ -154,21 +162,64 @@ void apcma_rx_impl::make_codeword_table(bool do_print) {
  */
 bool apcma_rx_impl::pulse_detection(const gr_complex *input, std::vector<int> &virtual_freq_offset) {
     bool has_detected_pulse = false;
+
     for ( uint32_t sliding_cnt = 0; sliding_cnt < m_subslot_width; sliding_cnt += m_sliding_width ) {
+
+        //-----------------------------------------------------------------------------------
         // Multiply with ideal downchirp
         volk_32fc_x2_multiply_32fc(&dechirped[0], &input[sliding_cnt], &m_downchirp[0], m_number_of_bins);
+
+        // for ( int i = 0; i < m_number_of_bins; ++i ) {
+        //     std::cout << dechirped[i] << " ";
+        // }
+        // std::cout << std::endl;
+
+        // std::cout << "SD";
+        // for ( int i = 0; i < m_number_of_bins; ++i ) {
+        //     std::cout << dechirped[i];
+        // }
+        // std::cout << "ED" << std::endl;
+        //-----------------------------------------------------------------------------------
 
         // FFT using FFTW3 library
         memcpy(fftw_in, &dechirped[0], sizeof(fftwf_complex) * m_number_of_bins);
         fftwf_execute(fftw_p);
 
+        // for ( int i = 0; i < m_number_of_bins; ++i ) {
+        //     std::cout << "fftw_out[" << i << "] = (" << fftw_out[i][0] << ", " << fftw_out[i][1] << ")" << std::endl;
+        //     // std::cout << fftw_out[i] << std::endl;
+        // }
+
+        // std::cout << "SF";
+        // for ( int i = 0; i < m_number_of_bins; ++i ) {
+        //     std::cout << "(" << fftw_out[i][0] << ", " << fftw_out[i][1] << ")";
+        // }
+        // std::cout << "EF" << std::endl;
+
+        //-----------------------------------------------------------------------------------
+
         // Magnitudeを計算
         memcpy(&fftw_out_vector[0], fftw_out, sizeof(fftwf_complex) * m_number_of_bins);
         volk_32fc_magnitude_squared_32f(&fft_mag[0], &fftw_out_vector[0], m_number_of_bins);
 
-        // fft_magの平均を導出
-        // double fft_mag_mean = std::accumulate(fft_mag.begin(), fft_mag.end(), 0.0) / (double)m_number_of_bins;
-        // printf("%3.10f\n", fft_mag_mean);
+        for ( int i = 0; i < m_number_of_bins; ++i ) {
+            fft_phase[i] = std::arg(std::complex<float>(fftw_out_vector[i]));
+            // std::cout << fftw_out_vector[i] << std::endl; //(0.126252,0.188056)のような形
+            //  std::cout << "phase" << i << "   :" << fft_phase[i] << std::endl;
+            //  std::cout << "mag" << i << "   :" << fft_mag[i] << std::endl;
+            ///////////////////////////////////////////////////////////////////////////////////////////////////////
+            ///////////////////////////////////////////////////////////////////////////////////////////////////////
+            //ここで電力と位相を表示する
+            // std::cout << subslot_cnt << " " << sliding_cnt << " " << fft_phase[i] << " " << fft_mag[i] << std::endl;
+            ///////////////////////////////////////////////////////////////////////////////////////////////////////
+            ///////////////////////////////////////////////////////////////////////////////////////////////////////
+
+            // std::cout << "subslot_cnt :  " << subslot_cnt << "  sliding_cnt : " << sliding_cnt << "   phase" << i << " " << fft_phase[i] << " " << i << " " << fft_mag[i] << std::endl;
+        }
+
+        // fft_magの最大値を導出
+        double fft_mag_max = *std::max_element(fft_mag.begin(), fft_mag.end());
+        // printf("%d %3.10f\n", subslot_cnt, fft_mag_max);
 
         // ピークを検出
         boost::dynamic_bitset<> is_peak_bin(m_number_of_bins, false);
@@ -195,13 +246,17 @@ bool apcma_rx_impl::pulse_detection(const gr_complex *input, std::vector<int> &v
                 is_peak_bin[i] = true;
             }
         }
-
+        // std::cout << "sliding_cnt : " << sliding_cnt << std::endl;
         // subslotに対応した周波数binのいずれかがtrueか否か
         for ( uint32_t i = 0; i < m_sliding_width; i++ ) {
             uint32_t index = (m_number_of_bins - (m_sliding_width - 1) + i) % m_number_of_bins;
-            if ( is_peak_bin[index] ) {
+            if ( is_peak_bin[index] ) { // thを超えたbinの位置をoffsetに格納
                 has_detected_pulse = true;
-                virtual_freq_offset.push_back(sliding_cnt + (m_number_of_bins - index) % m_number_of_bins);
+                virtual_freq_offset.push_back(sliding_cnt + (m_number_of_bins - index) % m_number_of_bins); //中村さん
+                // std::cout << subslot_cnt << " " << sliding_cnt << " " << sliding_cnt + (m_number_of_bins - index) % m_number_of_bins << std::endl;
+                // virtual_freq_offset.push_back(-(sliding_cnt + (m_number_of_bins - index)) % m_number_of_bins); //訂正
+                //表示してたやつ
+                // std::cout << "subslot_cnt :  " << subslot_cnt << "   sliding_cnt : " << sliding_cnt << "       前offset : " << sliding_cnt + (m_number_of_bins - index) % m_number_of_bins << "       後offset : " << -(sliding_cnt + (m_number_of_bins - index)) % m_number_of_bins << std::endl;
             }
         }
     }
@@ -215,45 +270,73 @@ int apcma_rx_impl::general_work(int                        noutput_items,
     auto in = static_cast<const input_type *>(input_items[0]);
 
     std::vector<int> decoded_val;
-
+    // std::cout << "m_pulse_train_length" << m_pulse_train_length << std::endl;
+    // std::cout << "m_number_of_bins / m_subslot_width" << m_number_of_bins / m_subslot_width << std::endl;
+    // std::cout << "m_N_bits" << m_N_bits << std::endl;
+    // std::cout << "m_length_c" << m_length_c << std::endl;
     // Pulse detecting
     std::vector<int> virtual_freq_offset;
     bool             is_subslot_on = pulse_detection(&in[0], virtual_freq_offset);
+
     if ( is_subslot_on ) {
         pulse_train.set(m_pulse_train_length - 1);
-        printf("%d ", subslot_cnt);
+        ////////////////////////////////////
+        printf("%lu ", subslot_cnt);
+        // printf("sliding_cnt :%lu ", sliding_cnt);
+
         for ( int freq_offset : virtual_freq_offset ) {
             printf("%d ", freq_offset);
         }
         printf("\n");
+        ///////////////////////////////////
+
+        // std::cout << "subslot_cnt :  " << subslot_cnt << " "; // subslot_cntの出力
+
+        // // virtual_freq_offset内の要素を出力
+        // for ( int freq_offset : virtual_freq_offset ) {
+        //     std::cout << "freq_offset :  " << freq_offset << " ";
+        // }
+        // std::cout << std::endl; // 改行
+
+        /////////////////////////////////////
     }
 
-    // shift register
-    if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
-#pragma omp parallel
-        {
-#pragma omp for
-            for ( int i = 0; i < (1 << m_N_bits); i++ ) {
-#pragma omp critical(crit_cout)
-                {
-                    if ( codeword_table[i].is_subset_of(pulse_train) ) {
-                        decoded_val.push_back(i);
-                    }
-                }
-            }
-#pragma omp barrier
-        }
-    }
+    ////////////////////// shift register /////////////////////////////
+
+    // std::cout << " m_pulse_train_length" << m_pulse_train_length << std::endl;
+    // if ( pulse_train[0] && pulse_train[m_pulse_train_length - 1] ) {
+    //     std::cout << pulse_train << std::endl;
+    // }
+
+    // #pragma omp parallel
+    //     {
+    // #pragma omp for
+    //         for ( int i = 0; i < (1 << m_N_bits); i++ ) {
+    // #pragma omp critical(crit_cout)
+    //             {
+    //                 if ( codeword_table[i].is_subset_of(pulse_train) ) {
+    //                     decoded_val.push_back(i);
+    //                 }
+    //             }
+    //         }
+    // #pragma omp barrier
+    //     }
+
+    /////////////////////////////
     pulse_train >>= 1;
+    /////////////////////////////
 
     // print decoded value
-    for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
-        printf("RX:\tdata -> %d\n", decoded_val[i]);
-    }
+    // for ( uint32_t i = 0; i < decoded_val.size(); i++ ) {
+    // printf("RX:\tdata -> %d\n", decoded_val[i]);
+    //   printf("%d\n", decoded_val[i]);
+    // std::cout << "decoded_val:" << decoded_val[i] << std::endl;
+    // }
+    // /////////////////////////////////////////////////////////
 
     subslot_cnt++;
     consume_each(m_subslot_width);
     return m_subslot_width;
 }
 } // namespace apcma_sdr
-} /* namespace gr */
+} // namespace gr

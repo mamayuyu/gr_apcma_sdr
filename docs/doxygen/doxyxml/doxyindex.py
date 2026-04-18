@@ -1,3 +1,7 @@
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module does: indexing utilities for doxyxml documentation output.
+# Sibling files in docs/doxygen/doxyxml/: text.py, base.py, __init__.py, generated/ (auto-generated modules)
+# Differences: this module focuses on index generation; see file for implementation details.
 #
 # Copyright 2010 Free Software Foundation, Inc.
 #

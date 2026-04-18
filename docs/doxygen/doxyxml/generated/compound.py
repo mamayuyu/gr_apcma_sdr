@@ -5,6 +5,18 @@ Generated Mon Feb  9 19:08:05 2009 by generateDS.py.
 """
 
 
+# このファイルについて: docs/doxygen/doxyxml/generated/compound.py
+# 何をするプログラムか:
+# 自動生成ファイル：Doxygen XML の解析用コード。一部自動生成のため編集は推奨されません。
+
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module is: auto-generated documentation helper (generated code - do not modify manually).
+# Sibling generated modules in this directory:
+# - compoundsuper.py, indexsuper.py, index.py, __init__.py
+# Differences: each generated file corresponds to different documentation sections; do not edit manually.
+
+
 from xml.dom import minidom
 from xml.dom import Node
 

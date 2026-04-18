@@ -9,6 +9,11 @@
 # Author: Atsushi Nakamura
 # GNU Radio version: 3.10.3.0
 
+# このファイルについて: examples/apcma_tx.py
+# 何をするプログラムか:
+# APCMA 送信サンプル（GNU Radio フローグラフ）。
+# 注意: 送信は法令に従って行ってください。
+
 from gnuradio import apcma_sdr
 from gnuradio import gr
 from gnuradio.filter import firdes
@@ -29,10 +34,10 @@ class apcma_tx(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.subslot_width = subslot_width = 128
+        self.subslot_width = subslot_width = 32
         self.sf = sf = 7
         self.samp_rate = samp_rate = 250000
-        self.number_of_bits = number_of_bits = 8
+        self.number_of_bits = number_of_bits = 2
         self.code_definition = code_definition = 4
         self.center_freq = center_freq = 920e6
         self.band_width = band_width = 250000

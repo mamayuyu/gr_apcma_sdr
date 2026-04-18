@@ -12,6 +12,14 @@ Utilities for extracting text from generated classes.
 """
 
 
+# NOTE: Auto-added header — short description and sibling-file summary.
+# このファイルについて: docs/doxygen/doxyxml/text.py
+# 何をするプログラムか:
+# Doxygen XML のテキスト処理ユーティリティ。
+# 想定入出力（簡潔）: XML テキストを入力に取り、加工して出力します。
+# 注意: 自動生成コードに依存する可能性があります。
+
+
 def is_string(txt):
     if isinstance(txt, str):
         return True

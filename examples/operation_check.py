@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# このファイルについて: examples/operation_check.py
+# 何をするプログラムか:
+# フローグラフや環境の動作確認用サンプルスクリプト（examples）。
+# 注意: ハードウェア依存の設定が含まれる可能性があります。
+
 #
 # SPDX-License-Identifier: GPL-3.0
 #
@@ -8,6 +13,13 @@
 # Title: Operation check
 # Author: Atsushi Nakamura
 # GNU Radio version: 3.10.3.0
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this program does: example script for operation checks and demos.
+# Sibling files in the same directory (examples/):
+# - apcma_rx.py, apcma_tx.py, apcma_tx_lf.py, apcma_rx_lf.py, apcma_rx_params_from_json.py,
+#   default.py, noise.py, sineWave.py, test.py
+# Differences: each example script demonstrates different usage/flows; check individual files to see concrete differences.
 
 from gnuradio import apcma_sdr
 from gnuradio import blocks

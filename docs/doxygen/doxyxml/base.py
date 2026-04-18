@@ -14,6 +14,17 @@ Classes based upon this are used to make more user-friendly interfaces
 to the doxygen xml docs than the generated classes provide.
 """
 
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module does: base utilities/classes used by other doxyxml modules.
+# Sibling files in docs/doxygen/doxyxml/: text.py, doxyindex.py, __init__.py, generated/ (auto-generated modules)
+# Differences: provides foundational helpers; other modules build on these bases or contain generated output.
+
+# このファイルについて: docs/doxygen/doxyxml/base.py
+# 何をするプログラムか:
+# Doxygen XML を扱うための基底ユーティリティ群。
+# 想定入出力（簡潔）: XML ノード／データを入出力します。
+# 注意: 自動生成コードと合わせて使用してください。
+
 import os
 import pdb
 

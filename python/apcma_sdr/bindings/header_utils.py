@@ -1,3 +1,14 @@
+# このファイルについて: python/apcma_sdr/bindings/header_utils.py
+# 何をするプログラムか:
+# バインディング関連のユーティリティ関数群（ヘッダ処理等）。
+# 注意: 実装は変更していません。ヘッダのみ追加。
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module does: helper utilities for bindings generation and header handling.
+# Sibling files in the same directory:
+# - bind_oot_file.py
+# Differences: each file in this directory provides distinct binding-related helpers; inspect each file for exact responsibilities.
+
 # Utilities for reading values in header files
 
 from argparse import ArgumentParser

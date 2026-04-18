@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 Free Software Foundation, Inc.
+ * Copyright 2024 Free Software Foundation, Inc.
  *
  * This file is part of GNU Radio
  *
@@ -27,23 +27,22 @@ namespace py = pybind11;
 // pydoc.h is automatically generated in the build directory
 #include <apcma_rx_pydoc.h>
 
-void
-    bind_apcma_rx( py::module& m ) {
+void bind_apcma_rx(py::module &m) {
+
     using apcma_rx = ::gr::apcma_sdr::apcma_rx;
 
+    py::class_<apcma_rx, gr::block, gr::basic_block,
+               std::shared_ptr<apcma_rx>>(m, "apcma_rx", D(apcma_rx))
 
-    py::class_<apcma_rx, gr::block, gr::basic_block, std::shared_ptr<apcma_rx>>( m, "apcma_rx", D( apcma_rx ) )
-
-        .def( py::init( &apcma_rx::make ),
-              py::arg( "sf" ),
-              py::arg( "code_def" ),
-              py::arg( "N_bits" ),
-              py::arg( "subslot_width" ),
-              py::arg( "sliding_width" ),
-              py::arg( "threshold" ),
-              py::arg( "extremum_weight" ),
-              D( apcma_rx, make ) )
-
+        .def(py::init(&apcma_rx::make),
+             py::arg("sf"),
+             py::arg("code_def"),
+             py::arg("N_bits"),
+             py::arg("subslot_width"),
+             py::arg("sliding_width"),
+             py::arg("threshold"),
+             py::arg("extremum_weight"),
+             D(apcma_rx, make))
 
         ;
 }

@@ -1,3 +1,14 @@
+# このファイルについて: python/apcma_sdr/bindings/bind_oot_file.py
+# 何をするプログラムか:
+# OOT（Out-Of-Tree）モジュールをバインドする補助スクリプト。gnuradio との連携処理を含む場合があります。
+# 注意: 実装を変更せずヘッダのみ追加しています。
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module does: utilities for binding out-of-tree files (binding helpers).
+# Sibling files in the same directory:
+# - header_utils.py
+# Differences: this file complements header_utils.py; see each file for concrete differences.
+
 import warnings
 import argparse
 from gnuradio.bindtool import BindingGenerator

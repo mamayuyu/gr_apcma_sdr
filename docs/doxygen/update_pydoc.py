@@ -16,6 +16,18 @@ python docstrings.
 
 """
 
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this program does: helper for updating Python docstrings or documentation generation (doxygen helpers).
+# Sibling files in docs/doxygen/:
+# - other/doxypy.py, doxyxml/ (XML helper modules)
+# Differences: this script orchestrates pydoc updates; sibling modules handle lower-level XML/doxygen tasks.
+
+# このファイルについて: docs/doxygen/update_pydoc.py
+# 何をするプログラムか:
+# pydoc/Doxygen 用のドキュメント更新補助スクリプト。
+# 想定入出力（簡潔）: ドキュメントソースや出力ファイルを生成／更新します。
+# 注意: ドキュメント生成フローに合わせて使用してください。
+
 import os
 import sys
 import time

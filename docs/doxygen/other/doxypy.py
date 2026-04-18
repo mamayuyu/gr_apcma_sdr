@@ -1,3 +1,9 @@
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this program does: auxiliary doxygen/python helper script used by docs generation.
+# Sibling files in docs/doxygen/: update_pydoc.py, doxyxml/ (XML helpers)
+# Differences: provides complementary helper functions for doc generation; see file body for specifics.
+
+
 #!/usr/bin/env python
 
 

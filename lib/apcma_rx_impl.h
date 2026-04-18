@@ -14,15 +14,21 @@
 #include <algorithm>
 #include <boost/dynamic_bitset.hpp>
 #include <fftw3.h>
+#include <fstream>
 #include <gnuradio/apcma_sdr/apcma_rx.h>
 #include <inttypes.h>
+#include <iomanip>
 #include <iostream>
 #include <iterator>
 #include <omp.h>
+#include <sstream>
 #include <stdint.h>
 #include <stdio.h>
+#include <string>
 #include <vector>
 
+#include <cxxabi.h>
+#include <typeinfo>
 namespace gr {
 namespace apcma_sdr {
 
@@ -68,12 +74,14 @@ class apcma_rx_impl : public apcma_rx {
     fftwf_plan                       fftw_p;
     std::vector<gr_complex>          dechirped;
     std::vector<std::complex<float>> fftw_out_vector;
+    std::vector<fftwf_complex>       fftw_out_vector_r;
     std::vector<float>               fft_mag;
+    std::vector<float>               fft_phase;
 
-    uint64_t subslot_cnt; ///< Number of slots already received
-    uint64_t sliding_cnt;
-    uint32_t previous_decoded_val;
-
+    uint64_t                subslot_cnt; ///< Number of slots already received
+    uint64_t                sliding_cnt;
+    uint32_t                previous_decoded_val;
+    std::complex<float>     cut_file_flag;
     void                    make_codeword_table(bool do_print);
     boost::dynamic_bitset<> get_freq_power_peak(const gr_complex *samples,
                                                 const gr_complex *ref_chirp);

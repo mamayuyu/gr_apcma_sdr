@@ -4,3 +4,35 @@ experiment/
 *.code-workspace
 docs/doxygen/doxyxml/generated/__pycache__/*
 docs/doxygen/doxyxml/__pycache__/*
+
+# binaries
+*.out
+
+# editor
+.vscode/
+
+# optional 
+cal/
+
+# data
+*.bin
+*.dat
+*.npy
+*.npz
+
+# results
+results/
+output/
+logs/
+
+# python cache
+__pycache__/
+*.pyc
+
+# large files
+*.h5
+*.pt
+*.pth
+
+# tmp
+tmp/

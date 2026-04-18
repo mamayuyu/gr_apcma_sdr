@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# このファイルについて: examples/apcma_rx.py
+# 何をするプログラムか:
+# GNU Radio を用いた APCMA 受信デモスクリプト。
+# 想定入出力: 受信データを処理し結果を表示／保存します（ハードウェア依存）。
+
 #
-# SPDX-License-Identifier: GPL-3.0
-#
-# GNU Radio Python Flow Graph
-# Title: APCMA receiving program
-# Author: Atsushi Nakamura
-# GNU Radio version: 3.10.3.0
+# # SPDX-License-Identifier: GPL-3.0
+# #
+# # GNU Radio Python Flow Graph
+# # Title: APCMA receiving program
+# # Author: Atsushi Nakamura
+# # GNU Radio version: 3.10.3.0
 
 from gnuradio import apcma_sdr
 from gnuradio import filter
@@ -24,6 +29,7 @@ import time
 
 
 class apcma_rx(gr.top_block):
+
     def __init__(self):
         gr.top_block.__init__(self, "APCMA receiving program", catch_exceptions=True)
 
@@ -37,7 +43,7 @@ class apcma_rx(gr.top_block):
         self.subslot_width = subslot_width = 128
         self.sliding_width = sliding_width = 32
         self.sf = sf = 7
-        self.os_factor = os_factor = int(samp_rate / band_width)
+        self.os_factor = os_factor = int(samp_rate/band_width)
         self.number_of_bits = number_of_bits = 8
         self.code_definition = code_definition = 4
         self.center_freq = center_freq = 920e6
@@ -46,68 +52,39 @@ class apcma_rx(gr.top_block):
         # Blocks
         ##################################################
         self.uhd_usrp_source_0 = uhd.usrp_source(
-            ",".join(("", "")),
+            ",".join(("addr=192.168.10.11", '')),
             uhd.stream_args(
                 cpu_format="fc32",
-                args="",
-                channels=list(range(0, 1)),
+                args='',
+                channels=list(range(0,1)),
             ),
         )
         self.uhd_usrp_source_0.set_samp_rate(samp_rate)
-        # No synchronization enforced.
+        self.uhd_usrp_source_0.set_time_now(uhd.time_spec(time.time()), uhd.ALL_MBOARDS)
 
         self.uhd_usrp_source_0.set_center_freq(int(center_freq), 0)
-        self.uhd_usrp_source_0.set_antenna("RX2", 0)
+        self.uhd_usrp_source_0.set_antenna("RX1", 0)
         self.uhd_usrp_source_0.set_bandwidth(int(band_width), 0)
         self.uhd_usrp_source_0.set_gain(50, 0)
-        self.uhd_usrp_source_0.set_min_output_buffer((2 ** (sf + 2)))
-        self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(
-            os_factor,
-            firdes.complex_band_pass(
-                1,
-                samp_rate,
-                -samp_rate / (2 * os_factor),
-                samp_rate / (2 * os_factor),
-                transition_bw,
-            ),
-            0,
-            samp_rate,
-        )
-        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(
-            sf,
-            code_definition,
-            number_of_bits,
-            subslot_width,
-            sliding_width,
-            threshold,
-            1,
-        )
+        self.uhd_usrp_source_0.set_min_output_buffer((2**(sf+2)))
+        self.freq_xlating_fir_filter_xxx_0 = filter.freq_xlating_fir_filter_ccc(os_factor, firdes.complex_band_pass(1, samp_rate, -samp_rate/(2*os_factor), samp_rate/(2*os_factor), transition_bw), 0, samp_rate)
+        self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(sf, code_definition, number_of_bits, subslot_width, sliding_width, threshold, 1)
+
 
         ##################################################
         # Connections
         ##################################################
-        self.connect(
-            (self.freq_xlating_fir_filter_xxx_0, 0), (self.apcma_sdr_apcma_rx_0, 0)
-        )
-        self.connect(
-            (self.uhd_usrp_source_0, 0), (self.freq_xlating_fir_filter_xxx_0, 0)
-        )
+        self.connect((self.freq_xlating_fir_filter_xxx_0, 0), (self.apcma_sdr_apcma_rx_0, 0))
+        self.connect((self.uhd_usrp_source_0, 0), (self.freq_xlating_fir_filter_xxx_0, 0))
+
 
     def get_samp_rate(self):
         return self.samp_rate
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.set_os_factor(int(self.samp_rate / self.band_width))
-        self.freq_xlating_fir_filter_xxx_0.set_taps(
-            firdes.complex_band_pass(
-                1,
-                self.samp_rate,
-                -self.samp_rate / (2 * self.os_factor),
-                self.samp_rate / (2 * self.os_factor),
-                self.transition_bw,
-            )
-        )
+        self.set_os_factor(int(self.samp_rate/self.band_width))
+        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
         self.uhd_usrp_source_0.set_samp_rate(self.samp_rate)
 
     def get_band_width(self):
@@ -115,7 +92,7 @@ class apcma_rx(gr.top_block):
 
     def set_band_width(self, band_width):
         self.band_width = band_width
-        self.set_os_factor(int(self.samp_rate / self.band_width))
+        self.set_os_factor(int(self.samp_rate/self.band_width))
         self.uhd_usrp_source_0.set_bandwidth(int(self.band_width), 0)
 
     def get_transition_bw(self):
@@ -123,15 +100,7 @@ class apcma_rx(gr.top_block):
 
     def set_transition_bw(self, transition_bw):
         self.transition_bw = transition_bw
-        self.freq_xlating_fir_filter_xxx_0.set_taps(
-            firdes.complex_band_pass(
-                1,
-                self.samp_rate,
-                -self.samp_rate / (2 * self.os_factor),
-                self.samp_rate / (2 * self.os_factor),
-                self.transition_bw,
-            )
-        )
+        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
 
     def get_threshold(self):
         return self.threshold
@@ -162,15 +131,7 @@ class apcma_rx(gr.top_block):
 
     def set_os_factor(self, os_factor):
         self.os_factor = os_factor
-        self.freq_xlating_fir_filter_xxx_0.set_taps(
-            firdes.complex_band_pass(
-                1,
-                self.samp_rate,
-                -self.samp_rate / (2 * self.os_factor),
-                self.samp_rate / (2 * self.os_factor),
-                self.transition_bw,
-            )
-        )
+        self.freq_xlating_fir_filter_xxx_0.set_taps(firdes.complex_band_pass(1, self.samp_rate, -self.samp_rate/(2*self.os_factor), self.samp_rate/(2*self.os_factor), self.transition_bw))
 
     def get_number_of_bits(self):
         return self.number_of_bits
@@ -207,12 +168,12 @@ def main(top_block_cls=apcma_rx, options=None):
     tb.start()
 
     try:
-        input("Press Enter to quit: ")
+        input('Press Enter to quit: ')
     except EOFError:
         pass
     tb.stop()
     tb.wait()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

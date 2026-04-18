@@ -168,6 +168,7 @@ void apcma_tx_impl::init_transmission() {
     ///////////////////////////////////////////////////////////////////////////
 
     m_send_train = codeword_table[m_send_data];
+
     std::fill(m_send_samples.begin(), m_send_samples.end(), gr_complex(0.0, 0.0));
     for ( long unsigned int i = 0; i < m_send_train.size(); i++ ) {
         if ( m_send_train[i] ) {
@@ -196,6 +197,11 @@ int apcma_tx_impl::general_work(int                        noutput_items,
                                 gr_vector_const_void_star &input_items,
                                 gr_vector_void_star       &output_items) {
     auto out = static_cast<output_type *>(output_items[0]);
+
+    // std::cout << "m_pulse_train_length" << m_pulse_train_length << std::endl;
+    // std::cout << "m_number_of_bins / m_subslot_width" << m_number_of_bins / m_subslot_width << std::endl;
+    // std::cout << " m_N_pulses" << m_N_pulses << std::endl;
+    // std::cout << "m_length_c" << m_length_c << std::endl;
 
     uint32_t output_offset = 0;
     if ( transmission_state == FINISHED_SENDING ) {

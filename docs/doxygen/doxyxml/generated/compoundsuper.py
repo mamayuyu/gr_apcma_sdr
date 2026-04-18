@@ -1,3 +1,16 @@
+# このファイルについて: docs/doxygen/doxyxml/generated/compoundsuper.py
+# 何をするプログラムか:
+# 自動生成された Doxygen XML パーサ用のコード（生成物）。通常は直接編集しないでください。
+
+# 想定入出力（簡潔）: Doxygen XML を入力として解析します。
+# 注意: 自動生成ファイルのため、変更は元ソースに反映されない可能性があります。
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module is: auto-generated documentation helper (generated code - do not modify manually).
+# Sibling generated modules in this directory:
+# - compound.py, indexsuper.py, index.py, __init__.py
+# Differences: each generated file corresponds to different documentation sections; do not edit manually.
+
 #!/usr/bin/env python
 
 #

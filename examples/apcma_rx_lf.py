@@ -9,6 +9,12 @@
 # Author: Atsushi Nakamura
 # GNU Radio version: 3.10.8.0
 
+# このファイルについて: examples/apcma_rx_lf.py
+# 何をするプログラムか:
+# 低周波向けの受信サンプルスクリプト（apcma_rx の変種）。
+# 想定入出力（簡潔）: ライブ受信データ、ログ出力等。
+# 注意: ハードウェア設定に注意してください。
+
 from gnuradio import apcma_sdr
 from gnuradio import filter
 from gnuradio.filter import firdes
@@ -30,13 +36,13 @@ class apcma_rx_lf(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.samp_rate = samp_rate = 400e3
-        self.band_width = band_width = 50
-        self.center_freq = center_freq = 10e3
+        self.samp_rate = samp_rate = 200e3
+        self.band_width = band_width = 10e3
+        self.center_freq = center_freq = 100e3
         self.transition_bw = transition_bw = 2000
-        self.threshold = threshold = 0.000001
+        self.threshold = threshold = 60
         self.sf = sf = 7
-        self.subslot_width = subslot_width = 1 << sf
+        self.subslot_width = subslot_width = 128
         self.sliding_width = sliding_width = int((1 << sf))
         self.os_factor = os_factor = int(samp_rate / band_width)
         self.number_of_bits = number_of_bits = 4
@@ -81,7 +87,7 @@ class apcma_rx_lf(gr.top_block):
             subslot_width,
             sliding_width,
             threshold,
-            10,
+            3,
         )
 
         ##################################################

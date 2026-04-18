@@ -5,9 +5,14 @@
 # SPDX-License-Identifier: GPL-3.0
 #
 # GNU Radio Python Flow Graph
-# Title: Transmitter of APCMA
+# Title: Transmitter of APCMA (low-frequency)
 # Author: Atsushi Nakamura
-# GNU Radio version: 3.10.8.0
+# GNU Radio version: 3.10.3.0
+
+# このファイルについて: examples/apcma_tx_lf.py
+# 何をするプログラムか:
+# 低周波帯域向けの送信サンプルスクリプト。
+# 注意: 送信は法令に従って行ってください。
 
 from gnuradio import apcma_sdr
 from gnuradio import gr
@@ -29,11 +34,12 @@ class apcma_tx_lf(gr.top_block):
         ##################################################
         # Variables
         ##################################################
-        self.samp_rate = samp_rate = 400e3
-        self.band_width = band_width = 50
-        self.center_freq = center_freq = 10e3
+        self.samp_rate = samp_rate = 200e3
+        # self.samp_rate = samp_rate = 200e3
+        self.band_width = band_width = 10e3
+        self.center_freq = center_freq = 100e3
         self.sf = sf = 7
-        self.subslot_width = subslot_width = 1 << sf
+        self.subslot_width = subslot_width = 128
         self.number_of_bits = number_of_bits = 4
         self.code_definition = code_definition = 4
 
@@ -64,11 +70,11 @@ class apcma_tx_lf(gr.top_block):
             code_definition,
             number_of_bits,
             subslot_width,
-            1,
-            15,
-            1000,
-            5000,
-            False,
+            1,  # start value
+            15,  # end value
+            100,  # number of transmission
+            500,  # aleep time
+            False,  # sleep time のランダム化 T or F
         )
 
         ##################################################

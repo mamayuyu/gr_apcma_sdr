@@ -4,6 +4,16 @@
 Generated Mon Feb  9 19:08:05 2009 by generateDS.py.
 """
 
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this module is: auto-generated documentation helper (generated code - do not modify manually).
+# Sibling generated modules in this directory:
+# - compoundsuper.py, compound.py, indexsuper.py, __init__.py
+# Differences: each generated file corresponds to different documentation sections; do not edit manually.
+
+# このファイルについて: docs/doxygen/doxyxml/generated/index.py
+# 何をするプログラムか:
+# 自動生成されたインデックス処理コードです。編集は推奨されません。
+
 from xml.dom import minidom
 
 import os

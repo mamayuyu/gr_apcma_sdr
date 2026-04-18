@@ -1,3 +1,12 @@
-It is considered good practice to add examples in here to demonstrate the
-functionality of your OOT module. Python scripts, GRC flow graphs or other
-code can go here.
+# このファイルについて: examples ディレクトリの README です。
+# - 何をするファイルか: examples 配下のサンプルスクリプト(GRC/Python)の用途や使い方を簡潔に説明します。
+# - 注意: 個々のサンプル（.py/.grc）は別途実行方法や依存があるため、詳細は各ファイル先頭のコメントを参照してください。
+#
+# 同ディレクトリ内の類似ファイルとの違い（短く）:
+# - apcma_rx.py / apcma_tx.py: 受信/送信の実行例。ハードウェア接続や実行フローを示します。
+# - apcma_rx_lf.py / apcma_tx_lf.py: 低周波(low-frequency)向けの変種サンプル。
+# - apcma_rx_params_from_json.py: JSON からパラメータを読み込むパラメタライズされた例。
+# - default.py, test.py, noise.py, sineWave.py: 小さなデモや信号生成例。
+#
+# 例をここに追加して、OOT モジュールの機能を示すことが良い習慣とされています。
+# Python スクリプト、GRC フローグラフ、その他のコードをここに追加できます。

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# このファイルについて: examples/apcma_rx_params_from_json.py
+# 何をするプログラムか:
+# JSON から受信パラメータを読み込み、受信フローグラフを立ち上げる例示スクリプト。
+# 想定入出力（簡潔）: JSON 設定ファイルを読み込み、受信を実行します。
+# 注意: JSON のスキーマに従ってパスやキー名を指定してください。
+
 #
 # SPDX-License-Identifier: GPL-3.0
 #
@@ -8,6 +14,13 @@
 # Title: APCMA receiving program
 # Author: Atsushi Nakamura
 # GNU Radio version: 3.10.3.0
+
+# NOTE: Auto-added header — short description and sibling-file summary.
+# What this program does: example to load receiver parameters from JSON and run demo.
+# Sibling files in the same directory (examples/):
+# - apcma_rx.py, apcma_tx.py, apcma_tx_lf.py, apcma_rx_lf.py, operation_check.py,
+#   default.py, noise.py, sineWave.py, test.py
+# Differences: this script emphasizes parameterized runs via JSON; other examples demonstrate different aspects.
 
 from gnuradio import apcma_sdr
 from gnuradio import gr
@@ -66,14 +79,12 @@ class apcma_rx(gr.top_block):
         self.uhd_usrp_source_0.set_min_output_buffer((2 ** (sf + 2)) * os_factor)
         self.apcma_sdr_apcma_rx_0 = apcma_sdr.apcma_rx(
             sf,
-            samp_rate,
-            os_factor,
             code_definition,
             number_of_bits,
             subslot_width,
             sliding_width,
             threshold,
-            extremum_weight,
+            3,
         )
 
         ##################################################

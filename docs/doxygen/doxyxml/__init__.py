@@ -53,6 +53,13 @@ u'Outputs the vital aadvark statistics.'
 
 """
 
+# NOTE: Auto-added header — short description and sibling-file summary.
+# このファイルについて: docs/doxygen/doxyxml/__init__.py
+# 何をするプログラムか:
+# Doxygen XML 解析用モジュールのパッケージ初期化。
+# Sibling modules in this package: text.py, doxyindex.py, base.py, generated/ (auto-generated modules)
+# Differences: package initializer; sibling modules implement actual helpers and generated content.
+
 from .doxyindex import DoxyIndex, DoxyFunction, DoxyParam, DoxyClass, DoxyFile, DoxyNamespace, DoxyGroup, DoxyFriend, DoxyOther
 
 
